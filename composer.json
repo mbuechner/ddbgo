@@ -44,7 +44,7 @@
         "cweagans/composer-patches": "^2.0",
         "drupal/admin_toolbar": "^3.6",
         "drupal/auto_entitylabel": "^3.4",
-        "drupal/better_exposed_filters": "^7.2",
+        "drupal/better_exposed_filters": "^8.0",
         "drupal/color-color": "^1.0",
         "drupal/color_field": "^3.1@beta",
         "drupal/conditional_fields": "^4.0@alpha",
