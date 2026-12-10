@@ -64,7 +64,7 @@
         "drupal/exclude_node_title": "^2.0",
         "drupal/facets": "^3.0",
         "drupal/field_defaults": "^2.1",
-        "drupal/field_group": "^4.1@beta",
+        "drupal/field_group": "^5.0",
         "drupal/field_validation": "^3.0@beta",
         "drupal/flag": "^5.1",
         "drupal/flood_control": "^3.0",
