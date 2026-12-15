@@ -332,13 +332,12 @@ function ddbgo_gin_theme(): array {
 /**
  * Implements hook_node_presave().
  *
- * Maintenance mode alone does not stop privileged/API/queue writers. Keep the
- * migration snapshot stable until the operator completes the deployment.
+ * Respect the write lock on backups taken during the v11.1.0 migration.
  */
 function ddbgo_gin_node_presave(NodeInterface $node): void {
   if (in_array($node->bundle(), \Drupal\ddbgo_gin\Status\RecordStatus::BUNDLES, TRUE)
     && \Drupal::state()->get('ddbgo_gin.status_migrating')) {
-    throw new \RuntimeException('Status migration in progress; node writes are temporarily blocked.');
+    throw new \RuntimeException('Node writes are blocked. Complete the status migration with DDBgo v11.1.0.');
   }
 }
 

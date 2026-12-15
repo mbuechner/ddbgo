@@ -1824,7 +1824,7 @@ Die Tests prüfen Scrollpaare, AJAX-Listener, Fokusübertragung mit Gins echter
 Aktionsbibliothek, Library-Reihenfolge und gerenderte Formularbeziehungen.
 Sie speichern keine Inhalte oder Konfiguration.
 
-## Migration des Statusfelds
+## Anzeige und Migration des Statusfelds
 
 Der Status-Formatter nutzt `ddbgo-record-status-plain.html.twig` für benannte
 Entity-Anzeigemodi wie `default`, `full` und `teaser`: eine farbig hinterlegte
@@ -1839,6 +1839,6 @@ Beide Templates teilen sich `ddbgo_gin.record-status.css`.
 drush php:script web/modules/custom/ddbgo_gin/tests/php/record-status-display.test.php
 ```
 
-Die Umstellung von Farbwerten auf eine Drupal-Liste erfordert Update 11002 vor
-dem Konfigurationsimport. Ablauf, Prüfbefehle und Rückweg stehen in
-[STATUS-MIGRATION.md](STATUS-MIGRATION.md). Die alten Farbwerte bleiben erhalten.
+Ältere Datenbanken mit ausstehendem Update 11002 oder unterbrochener
+Statusmigration zuerst mit DDBgo `v11.1.0` fertig migrieren. Hinweise zu
+Backups und zur Freigabe stehen in [STATUS-MIGRATION.md](STATUS-MIGRATION.md).

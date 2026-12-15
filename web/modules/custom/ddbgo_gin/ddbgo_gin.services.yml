@@ -1,9 +1,10 @@
 services:
   ddbgo_gin.status_migration:
     class: Drupal\ddbgo_gin\Status\StatusMigration
-    arguments: ['@database', '@config.storage', '@entity.last_installed_schema.repository']
+    arguments: ['@state', '@update.update_hook_registry']
   ddbgo_gin.status_import:
     class: Drupal\ddbgo_gin\EventSubscriber\StatusImportSubscriber
+    arguments: ['@ddbgo_gin.status_migration']
     tags:
       - { name: event_subscriber }
   ddbgo_gin.route_subscriber:

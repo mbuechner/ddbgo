@@ -42,9 +42,9 @@ Rein lesende Prüfung der Unterprozesse, ohne Updates oder Indexierung:
 .\drush.cmd php:script drush/tests/subprocess.php
 ```
 
-Für die Statusmigration gilt weiterhin die Reihenfolge aus
-[STATUS-MIGRATION.md](../web/modules/custom/ddbgo_gin/STATUS-MIGRATION.md).
-Der Launcher führt keine Updates automatisch aus und umgeht keine Migrationstests.
+Für ältere Datenbanken mit offener Statusmigration wird DDBgo `v11.1.0` benötigt.
+Die [Hinweise zur Statusmigration](../web/modules/custom/ddbgo_gin/STATUS-MIGRATION.md)
+verlinken die Anleitung für diesen Stand. Der Launcher führt keine Updates automatisch aus.
 
 ## JSON-Ausgabe von Unterprozessen
 
