@@ -9,4 +9,3 @@ dependencies:
   - flag:flag
   - form_options_attributes:form_options_attributes
   - sitemap:sitemap
-  - toolbar_menu:toolbar_menu

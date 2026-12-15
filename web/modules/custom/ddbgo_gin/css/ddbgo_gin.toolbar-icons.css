@@ -1,4 +1,4 @@
-/* Toolbar icon mapping for custom toolbar_menu top-level entries in Gin. */
+/* Content type icons for Gin Frontend page titles. */
 .gin-frontend .page-title--ddbgo-type {
   display: inline-flex;
   align-items: center;
@@ -33,47 +33,4 @@
 
 .gin-frontend .page-title--ddbgo-type-person {
   --ddbgo-type-icon: var(--ddbgo-content-type-icon-person);
-}
-
-.toolbar .toolbar-bar .toolbar-icon-toolbar-menu-kwe {
-  --icon: var(--ddbgo-content-type-icon-kwe);
-}
-
-.toolbar .toolbar-bar .toolbar-icon-toolbar-menu-aggregator {
-  --icon: var(--ddbgo-content-type-icon-aggregator);
-}
-
-.toolbar .toolbar-bar .toolbar-icon-toolbar-menu-bestand {
-  --icon: var(--ddbgo-content-type-icon-bestand);
-}
-
-.toolbar .toolbar-bar .toolbar-icon-toolbar-menu-person {
-  --icon: var(--ddbgo-content-type-icon-person);
-}
-
-.toolbar .toolbar-bar .toolbar-icon-toolbar-menu-einstellungen {
-  --icon: var(--ddbgo-icon-settings);
-}
-
-.toolbar .toolbar-bar .toolbar-icon-toolbar-menu-start {
-  --icon: var(--ddbgo-icon-start);
-}
-
-/* Keep the DDB logo as image instead of monochrome mask. */
-.toolbar .toolbar-bar .toolbar-icon-toolbar-menu-start::before {
-  -webkit-mask-image: none;
-  mask-image: none;
-  background-color: transparent;
-  background-image: var(--ddbgo-icon-start);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
-}
-
-/*
- * Gin prepends a generic home item to toolbar menus. Hide it only in trays
- * created by toolbar_menu; the core administration tray has a different ID.
- */
-.toolbar-tray[id^="toolbar-item-toolbar-menu-"][id$="-tray"] .menu-item__tools {
-  display: none;
 }

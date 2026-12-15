@@ -9,6 +9,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountProxyInterface;
+use Drupal\ddbgo_gin\Plugin\Block\DdbgoWorkspaceNavigationBlock;
 use Drupal\ddbgo_gin\Render\GinTheme;
 use Drupal\ddbgo_gin\Routing\BundleResolver;
 use Drupal\node\NodeInterface;
@@ -120,15 +121,13 @@ final class PageHooks {
   /**
    * Implements hook_toolbar_alter().
    *
-   * The configured workspace menus are rendered in Gin Frontend's header. Keep
-   * the Drupal administration toolbar focused on administration links only.
+   * During the transition, suppress only the six duplicate toolbar tabs.
+   * The header works independently of whether these keys are present.
    */
   #[Hook('toolbar_alter')]
   public function toolbarAlter(array &$items): void {
-    foreach (array_keys($items) as $key) {
-      if (str_starts_with($key, 'toolbar_menu_')) {
-        unset($items[$key]);
-      }
+    foreach (array_keys(DdbgoWorkspaceNavigationBlock::MENUS) as $id) {
+      unset($items['toolbar_menu_' . $id]);
     }
   }
 
