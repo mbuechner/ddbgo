@@ -41,13 +41,11 @@ minifizierte Upstream-Datei nicht alle aktuellen Änderungen enthält.
   Die Namen stehen damit auch vor dem Start von JavaScript und in AJAX-Antworten
   im HTML. Suchhilfen bleiben in der Views-Konfiguration, Feldhilfen in ihrer bisherigen Konfiguration.
 - `ddbgo-workspace-navigation.html.twig` und `menu--ddbgo-gin.html.twig` rendern
-  Schaltflächen und Linklisten ohne zusätzliche Gin-Toolbar-Elemente.
-  Der Block ermittelt den aktiven Bereich und den aktuellen Link serverseitig.
-  Seine Cache-Kontexte berücksichtigen Route, URL-Pfad und Benutzerrechte.
-  Sind nach der Zugriffsprüfung alle Links eines Menüs ausgeblendet, entfällt
-  auch dessen Schaltfläche. Die Cache-Metadaten des leeren Menübaums bleiben
-  erhalten. Das verhindert einen PHP-Fehler bei eingeschränkten Rollen, etwa
-  ohne Zugriff auf die Personenliste und das Anlegeformular.
+  die sechs Arbeitsmenüs und die Kontoverknüpfungen. Der Block lädt die
+  Menübäume über `menu.link_tree` und blendet leere Menüs samt Schaltfläche aus.
+  **Beim Deployment die beiden Rollen aus `config/sync` mit importieren.**
+  Die [Arbeitsnavigation](WORKSPACE-NAVIGATION.md) beschreibt die Zuordnung,
+  den Übergang von Toolbar Menu und die isolierten Regressionstests.
 - `ddbgo-page-actions.html.twig` platziert Reiter und Lesezeichen nebeneinander.
   Page-Preprocessing verwendet den vorhandenen Flag-Link-Builder. Das
   `flag--ddbgo-gin.html.twig` blendet die ursprüngliche Full-View-Ausgabe nur auf

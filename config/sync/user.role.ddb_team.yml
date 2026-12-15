@@ -12,6 +12,7 @@ dependencies:
     - taxonomy.vocabulary.region_ort
   module:
     - content_lock
+    - ddbgo_gin
     - file
     - flag
     - node
@@ -63,6 +64,12 @@ permissions:
   - 'view any person content'
   - 'view bestand in toolbar'
   - 'view bestand revisions'
+  - 'view ddbgo workspace aggregator'
+  - 'view ddbgo workspace bestand'
+  - 'view ddbgo workspace einstellungen'
+  - 'view ddbgo workspace kwe'
+  - 'view ddbgo workspace person'
+  - 'view ddbgo workspace start'
   - 'view einstellungen in toolbar'
   - 'view kwe in toolbar'
   - 'view kwe revisions'
