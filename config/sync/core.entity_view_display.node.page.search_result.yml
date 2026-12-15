@@ -17,7 +17,7 @@ bundle: page
 mode: search_result
 content:
   body:
-    type: text_summary_or_trimmed
+    type: text_trimmed
     label: hidden
     settings:
       trim_length: 300
@@ -30,5 +30,6 @@ content:
     weight: 101
     region: content
 hidden:
+  breadcrumbs: true
   langcode: true
   search_api_excerpt: true

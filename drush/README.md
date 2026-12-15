@@ -59,6 +59,10 @@ die Eigenentwicklungen lautet
 Für ältere Datenbanken mit offener [Statusmigration](../web/modules/custom/ddbgo_gin/STATUS-MIGRATION.md)
 zuerst **DDBgo v11.1.0** verwenden. Der Wrapper selbst startet keine Updates.
 
+Die [Migration der Body-Felder](../web/modules/custom/ddbgo_gin/BODY-MIGRATION.md)
+einmal unter Drupal 11.5 vor dem Wechsel auf Drupal 12 ausführen. Dabei
+muss `updatedb` vor `config:import` erfolgreich abgeschlossen sein.
+
 Im Container führt [drupal-maintenance](../scripts/drupal-maintenance.sh)
 nur die mit `yes` aktivierten Schritte aus. Bei einem Fehler endet das
 Skript mit dem jeweiligen Exit-Code.
@@ -73,3 +77,16 @@ Skript mit dem jeweiligen Exit-Code.
 `dr system:cron --quiet --no-interaction`. Die einmalige
 [Neuindexierung](../web/modules/custom/ddbgo_search/README.md) wird bei
 Bedarf separat gestartet.
+
+## Migration im Container testen
+
+Im Projektverzeichnis ein DDBgo-Image aus diesem Stand bauen. Der Test
+verwendet ein leeres, temporäres Site-Verzeichnis und eine eigene
+SQLite-Datenbank. Er prüft den Abbruch bei einer befüllten historischen
+Zusammenfassung, die Importsperre, beide Sprachen, Revisionen, die sieben
+Konfigurationsdateien und einen zweiten Durchlauf.
+
+```sh
+podman build -t localhost/ddbgo:body-test .
+podman run --rm --network=none --tmpfs /var/www/html/web/sites/default:mode=0777,notmpcopyup --env DDBGO_BODY_TEST=1 --entrypoint /bin/sh localhost/ddbgo:body-test drush/tests/body-migration.sh
+```

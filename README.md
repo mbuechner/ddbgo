@@ -138,6 +138,10 @@ The container runs the selected [startup tasks](scripts/drupal-maintenance.sh)
 in order (database updates, configuration import, cache rebuild) and stops
 the maintenance script on the first failure. All three are opt-in.
 
+Before upgrading to Drupal 12, run the [body field migration](web/modules/custom/ddbgo_gin/BODY-MIGRATION.md)
+on Drupal 11.5 in a single maintenance job with writes and cron paused.
+Apply database updates before importing configuration.
+
 ## Docker
 Yes, there's a docker container for DDBgo available at GitHub: https://github.com/mbuechner/ddbgo/pkgs/container/ddbgo%2Fddbgo
 ```
