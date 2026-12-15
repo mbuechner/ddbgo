@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Read-only rendering checks for paragraph lists; run through drush php:script.
+ * Read-only rendering checks for paragraph lists; run through php vendor/bin/dr php:script.
  */
 
 use Drupal\Core\Entity\Entity\EntityViewDisplay;

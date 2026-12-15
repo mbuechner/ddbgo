@@ -2,9 +2,9 @@
 
 /**
  * @file
- * Read-only native Person search regression; run with drush php:script.
+ * Read-only native Person search regression; run with php vendor/bin/dr php:script.
  * On Windows, from the project root:
- * php vendor/bin/drush.php php:script web/modules/custom/ddbgo_search/tests/php/person-search-batch.test.php
+ * php vendor/bin/dr php:script modules/custom/ddbgo_search/tests/php/person-search-batch.test.php
  *
  * Requires the active personensuche/page View and indexed Person content. Each
  * scenario has an isolated request, a synthetic authenticated account and an
@@ -15,13 +15,14 @@
  * process's in-memory container, simulating a stale web container after deploy.
  */
 
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Cache\VariationCache;
 use Drupal\Core\Database\Database;
 use Drupal\Core\Render\RenderContext;
 use Drupal\Core\Session\UserSession;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Processor\ProcessorInterface;
 use Drupal\views\Views;
-use Drush\Drush;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -57,29 +58,9 @@ if (empty($extra)) {
     'missing-container-service' => ['query' => '', 'missing_service' => TRUE],
   ];
   $results = [];
-  $alias = Drush::aliasManager()->getSelf();
-  $processManager = Drush::processManager();
+  $cli = require DRUPAL_ROOT . '/../drush/tests/cli-process.php';
   foreach ($scenarios as $name => $scenario) {
-    $arguments = [__FILE__, base64_encode(json_encode($scenario, JSON_THROW_ON_ERROR))];
-    if (PHP_OS_FAMILY === 'Windows' && !$processManager->hasTransport($alias)) {
-      // Drush's @self launcher selects the extensionless vendor/bin/drush.
-      // Composer's .bat alternative also invokes a POSIX shell, which might
-      // not execute PHP files on Windows. Use the running PHP interpreter and
-      // Composer's public PHP entry point, with an argv array for safe quoting.
-      $entry = realpath(DRUPAL_ROOT . '/../vendor/bin/drush.php');
-      $check($entry !== FALSE, 'The Composer PHP Drush entry point is required for local Windows child requests.');
-      $child = $processManager->process([
-        PHP_BINARY,
-        $entry,
-        '--root=' . DRUPAL_ROOT,
-        '--uri=' . ($alias->uri() ?: 'default'),
-        'php:script',
-        ...$arguments,
-      ], dirname(DRUPAL_ROOT));
-    }
-    else {
-      $child = Drush::drush($alias, 'php:script', $arguments);
-    }
+    $child = $cli('php:script', __FILE__, base64_encode(json_encode($scenario, JSON_THROW_ON_ERROR)));
     $child->run();
     $check($child->isSuccessful(), "$name failed (child exit {$child->getExitCode()}); child output was suppressed to protect content.");
     $check(trim($child->getErrorOutput()) === '', "$name emitted a warning; child output was suppressed to protect content.");
@@ -226,7 +207,10 @@ try {
     $cache = $view->display_handler->getPlugin('cache');
     $cacheKey = $cache->generateResultsKey();
     $cacheBackend = $cache->getCacheBackend();
-    $existingCache = $cacheBackend->get($cacheKey);
+    // Search API can store a redirect at the base key. Follow the query's
+    // cache contexts and start fresh after a miss, which is cached in memory.
+    $variationCache = static fn () => new VariationCache($requestStack, $cacheBackend, $cache->getCacheContextsManager());
+    $existingCache = $variationCache()->get([$cacheKey], new CacheableMetadata());
     $check(($existingCache !== FALSE) === ($cacheState === 'hit'), 'The isolated active-cache scenario must start with the expected miss or stored result entry.');
   }
 
@@ -248,7 +232,7 @@ try {
     }
   }
   if ($cacheState !== NULL) {
-    $storedCache = $cacheBackend->get($cacheKey);
+    $storedCache = $variationCache()->get([$cacheKey], new CacheableMetadata());
     $check($storedCache !== FALSE && isset($storedCache->data['search_api results']), 'The active result cache must contain the native Search API ResultSet.');
     $check(!array_diff($relationCacheTags, $storedCache->tags), 'The persisted native result cache entry must retain all relation invalidation tags.');
   }
@@ -388,7 +372,8 @@ finally {
     $property->setValue($container, $values);
   }
   if ($cacheState === 'hit' && $cacheBackend !== NULL && $cacheKey !== NULL) {
-    // Remove only the result entry generated for this test's random URL key.
+    // Remove this test's result variation and its random URL's redirect.
+    $variationCache()->delete([$cacheKey], new CacheableMetadata());
     $cacheBackend->delete($cacheKey);
   }
   foreach (array_keys($logKeys) as $key) {

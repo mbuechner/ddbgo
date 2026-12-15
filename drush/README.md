@@ -1,63 +1,75 @@
-# Drush unter Windows
+# Drupal-CLI und Drush 15
 
-Im Projektverzeichnis den lokalen Einstiegspunkt verwenden:
+[Drush 15](https://www.drush.org/15.x/install/) ergänzt die Drupal-CLI
+`vendor/bin/dr` ab Drupal 11.5. Das Projekt verwendet zurzeit den Release
+Candidate aus `composer.lock`. Nach dem Wechsel im Projektverzeichnis
+`composer install` ausführen und die Caches neu aufbauen.
 
-```powershell
-.\drush.cmd updatedb:status
-.\drush.cmd updb
-```
-
-`php` muss im PATH verfügbar sein. Der Launcher findet das Projekt unabhängig
-vom Arbeitsverzeichnis. Der Alias `ddbgo.windows` verwendet standardmäßig
-`http://localhost:8888`; eine andere lokale URI kann mit `--uri` angegeben werden.
-Dieser Einstiegspunkt ist für die lokale Windows-Installation gedacht.
-Auf Linux/Produktion bleibt der bisherige Drush-Aufruf bestehen.
-
-`vendor\bin\drush.php.bat` startet zwar den Hauptprozess über PHP, Drush 13
-wählt für lokale Unterprozesse aber erneut `vendor/bin/drush`. Dieser
-Shell-Launcher kann unter Windows mit Exit-Code 127 scheitern. Das betrifft
-unter anderem `updb` und die Batch-Neuindexierung.
-
-`drush.cmd` setzt einen lokalen Alias mit `paths.drush-script` auf sich selbst.
-Damit starten auch Unterprozesse über PHP, einschließlich weiterer verschachtelter
-Aufrufe. Der Launcher verändert keine Paketdateien. Argumente und Exit-Codes werden
-weitergegeben; die Projektpfade werden aus dem Speicherort des Launchers ermittelt.
-Der PHP-Aufruf verwendet Composers öffentlichen Proxy `vendor/bin/drush.php`,
-keine interne Klasse oder veränderte Paketdatei. Die Alias-Einstellung ist Teil
-der dokumentierten Drush-Konfiguration (`paths.drush-script`).
-
-## Nach Composer-/Drush-Upgrades
-
-Den folgenden Test nach jedem Drush-Upgrade auf Windows ausführen. Er kontrolliert
-den für `updb` verwendeten Unterprozess, Argumente mit Leerzeichen, eine weitere
-Verschachtelung, Fehlercodes und den JSON-Decoder. Er muss mit fünf `PASS`-Meldungen
-und Exit-Code 0 enden.
-Bei einem Fehler keine Migration beginnen. Damit werden Änderungen an
-der unterstützten Drush-Schnittstelle vor einem Deployment erkannt; vollständige
-Kompatibilität mit noch unbekannten Hauptversionen lässt sich nicht garantieren.
-
-Rein lesende Prüfung der Unterprozesse, ohne Updates oder Indexierung:
+Mit `composer check-platform-reqs --no-dev` lässt sich prüfen, ob das
+lokale PHP die Projektanforderungen erfüllt. DDBgo verlangt PHP 8.5
+oder neuer mit GD und Imagick. `php --ini` zeigt die von der CLI
+verwendete Konfiguration.
 
 ```powershell
-.\drush.cmd php:script drush/tests/subprocess.php
+.\drush.cmd cache:rebuild
+.\drush.cmd system:status
+.\drush.cmd updatedb:status --format=json
 ```
 
-Für ältere Datenbanken mit offener Statusmigration wird DDBgo `v11.1.0` benötigt.
-Die [Hinweise zur Statusmigration](../web/modules/custom/ddbgo_gin/STATUS-MIGRATION.md)
-verlinken die Anleitung für diesen Stand. Der Launcher führt keine Updates automatisch aus.
+Unter Windows startet `drush.cmd` den Composer-Einstiegspunkt mit dem `php`
+aus dem Suchpfad. Der Wrapper funktioniert aus jedem Verzeichnis und gibt
+den Exit-Code weiter. Unter Linux und Windows funktioniert auch der direkte
+Aufruf im Projektverzeichnis, etwa `php vendor/bin/dr system:status`.
 
-## JSON-Ausgabe von Unterprozessen
+## Site und Skriptpfade
 
-`consolidation/site-process` 6.1.0 entfernt unter Windows Escape-Zeichen auch
-aus bereits gültigem JSON. Ein Fehlertext mit Anführungszeichen kann dadurch
-eine zweite Fehlermeldung beim Auswerten des Update-Batches verursachen.
-Der Composer-Patch `patches/site-process-preserve-valid-json.patch` versucht
-zuerst das unveränderte JSON zu lesen. Die bisherige Behandlung von älteren
-Shell-Ausgaben bleibt als Fallback erhalten.
+Mit `--url` lässt sich die Site pro Aufruf wählen. Für eine dauerhafte
+Einstellung dient `DRUPAL_URI` in der Umgebung oder der `.env`. Ist diese
+Variable leer, gilt weiterhin `DRUSH_OPTIONS_URI`. Ohne Vorgabe verwendet
+DDBgo unter Windows `http://localhost:8888`, sonst `http://localhost`.
 
-Der Patch ist in `composer.json` und `patches.lock.json` registriert. Bei
-Neuinstallationen wird er durch Composer Patches angewendet. Bei bereits
-installierten Abhängigkeiten `composer patches-repatch` ausführen; ein bloßer
-Konfigurationsimport installiert keine Paketpatches. Bei einem Paketupgrade
-Patch-Anwendbarkeit und den Decoder-Test prüfen; nach einem entsprechenden
-Upstream-Fix den Patch entfernen und die Patch-Lockdatei neu erzeugen.
+```powershell
+.\drush.cmd --url=http://localhost:8888 system:status
+.\drush.cmd server -v --port=8888 --suppress-login
+```
+
+Mit `-v` liest Drupal die Protokollausgabe des PHP-Servers. Ohne diese
+Option kann der Server beim Laden der Seitendateien blockieren
+([Drupal-Issue 3645908](https://www.drupal.org/project/drupal/issues/3645908)).
+
+Die CLI wechselt nach `web/`. Relative Pfade für `php:script` beginnen dort.
+Das erste Beispiel prüft die registrierten Hooks. Das zweite prüft den
+Update-Status, Argumente und JSON, verschachtelte Prozesse, Fehlercodes und
+die Site-URL. Es gibt fünf `PASS`-Meldungen aus und führt keine Updates aus.
+
+```powershell
+.\drush.cmd php:script modules/custom/ddbgo_gin/tests/php/hooks.test.php
+.\drush.cmd php:script ../drush/tests/subprocess.php
+```
+
+## Upgrade und Wartung
+
+Upgrade Status liefert mit `codeclimate` einen JSON-Bericht. Der Befehl für
+die Eigenentwicklungen lautet
+
+```powershell
+.\drush.cmd upgrade-status:analyze --all --ignore-contrib --format=codeclimate
+```
+
+Für ältere Datenbanken mit offener [Statusmigration](../web/modules/custom/ddbgo_gin/STATUS-MIGRATION.md)
+zuerst **DDBgo v11.1.0** verwenden. Der Wrapper selbst startet keine Updates.
+
+Im Container führt [drupal-maintenance](../scripts/drupal-maintenance.sh)
+nur die mit `yes` aktivierten Schritte aus. Bei einem Fehler endet das
+Skript mit dem jeweiligen Exit-Code.
+
+| Variable | Befehl |
+|---|---|
+| `UPDATEDB_ON_STARTUP` | `dr updatedb --no-interaction` |
+| `CONFIG_IMPORT_ON_STARTUP` | `dr config:import --yes --no-interaction` |
+| `CACHEREBUILD_ON_STARTUP` | `dr cache:rebuild --no-interaction` |
+
+[Cron](../config/cron/ddbgo) läuft unabhängig davon jede Minute mit
+`dr system:cron --quiet --no-interaction`. Die einmalige
+[Neuindexierung](../web/modules/custom/ddbgo_search/README.md) wird bei
+Bedarf separat gestartet.

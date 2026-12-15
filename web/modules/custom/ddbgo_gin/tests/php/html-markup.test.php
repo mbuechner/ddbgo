@@ -4,8 +4,8 @@
  * @file
  * Read-only regression for native details and Gin's valid focus helpers.
  *
- * Run after drush cr:
- *   drush php:script web/modules/custom/ddbgo_gin/tests/php/html-markup.test.php
+ * Run after php vendor/bin/dr cache:rebuild:
+ *   php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/html-markup.test.php
  *
  * Uses actual library discovery and unsaved node.add forms. No configuration
  * write, validation, submission or entity save is performed.

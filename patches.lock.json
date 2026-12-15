@@ -1,18 +1,6 @@
 {
-    "_hash": "023804e552d649d71fc6a8639c58db5a923b182846fcb8ffe187e407d32b10c6",
+    "_hash": "b02c1ab96a43d2724a52a2f4c326457b852fa6683b1ad13d78095c67d6f2f92a",
     "patches": {
-        "consolidation/site-process": [
-            {
-                "package": "consolidation/site-process",
-                "description": "Preserve valid JSON before legacy Windows shell unescaping",
-                "url": "patches/site-process-preserve-valid-json.patch",
-                "sha256": "def125948a8d34bd013cd245e4ef32d2555f84266acb5acf515d184918d8ae3e",
-                "depth": 1,
-                "extra": {
-                    "provenance": "root"
-                }
-            }
-        ],
         "drupal/select2": [
             {
                 "package": "drupal/select2",

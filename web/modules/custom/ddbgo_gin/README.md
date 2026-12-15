@@ -92,12 +92,12 @@ AJAX-Neuaufbau. Andere Details und die Hilfen der einzelnen Upload-Eingaben
 behalten ihre bisherige Darstellung. Texte, Upload-Funktionen, Beschriftungen,
 Fehlerzuordnungen und Aufklapp-Attribute werden nicht verändert. Die Korrektur
 benötigt weder zusätzliche PHP-/JavaScript-Logik noch CSS, Modul, Patch oder
-Konfigurationsimport. Nach dem Deployment `drush cr` ausführen.
+Konfigurationsimport. Nach dem Deployment `php vendor/bin/dr cache:rebuild` ausführen.
 
 Read-only Renderprüfung mit ungespeicherten Formularen:
 
 ```sh
-drush php:script web/modules/custom/ddbgo_gin/tests/php/details-help.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/details-help.test.php
 ```
 
 Die Prüfung berücksichtigt den tatsächlichen `node.add`-Routenkontext, damit
@@ -136,22 +136,22 @@ Falls die aktiven Rollen einer bestehenden Installation noch abweichen, lassen
 sich die Leserechte gezielt übernehmen:
 
 ```sh
-drush role:perm:add anonymous 'access content,view any page content'
-drush role:perm:add authenticated 'access content,view any page content'
-drush cr
+php vendor/bin/dr role:perm:add anonymous 'access content,view any page content'
+php vendor/bin/dr role:perm:add authenticated 'access content,view any page content'
+php vendor/bin/dr cache:rebuild
 ```
 
 Bleibt eine veröffentlichte Seite trotz dieser Rechte gesperrt, die gespeicherten
 Node-Zugriffsrechte für `node_view_permissions` neu aufbauen:
 
 ```sh
-drush php:eval '\Drupal::service(\Drupal\node\NodeAccessRebuild::class)->rebuild();'
-drush cr
+php vendor/bin/dr php:eval '\Drupal::service(\Drupal\node\NodeAccessRebuild::class)->rebuild();'
+php vendor/bin/dr cache:rebuild
 ```
 
 Titel und Ziele werden in dieser YAML-Datei gepflegt. Sobald ein Ziel feststeht,
 für Drupal-Routen `route_name` und gegebenenfalls `route_parameters` setzen oder
-für Pfade `url: 'internal:/…'` angeben. Nach Änderungen `drush cr` ausführen.
+für Pfade `url: 'internal:/…'` angeben. Nach Änderungen `php vendor/bin/dr cache:rebuild` ausführen.
 Die stabilen IDs `ddbgo_gin.footer_impressum`,
 `ddbgo_gin.footer_contact`, `ddbgo_gin.footer_terms`,
 `ddbgo_gin.footer_accessibility` und `ddbgo_gin.footer_sitemap` beibehalten.
@@ -210,8 +210,8 @@ Footer aktiviert. Gins Toolbar-Abstände zählen durch `box-sizing: border-box`
 zur Gesamthöhe. Auf Gin Login wird die bisherige Mindesthöhe des Formularbereichs
 zurückgesetzt, damit auch dort der Footer in die verfügbare Höhe passt.
 
-Die Blockplatzierung und Menü-Overrides werden mit `drush config:import`
-übernommen. Anschließend `drush cache:rebuild` ausführen, damit Drupal auch die
+Die Blockplatzierung und Menü-Overrides werden mit `php vendor/bin/dr config:import`
+übernommen. Anschließend `php vendor/bin/dr cache:rebuild` ausführen, damit Drupal auch die
 statischen Menüdefinitionen aus dem Modul neu einliest. Die fünf Einträge werden
 auf anderen Instanzen damit automatisch verfügbar; eine manuelle Anlage als
 Inhaltsentitäten ist nicht erforderlich. Dafür gibt es weder eine Helper- oder
@@ -277,7 +277,7 @@ sind Datenbankinhalte und gehören nicht zum Konfigurationsexport. Auf dem
 Zielsystem müssen diese Arbeitsmenüs entsprechend gepflegt sein; die
 Sitemap-Konfiguration erzeugt ihre Inhalts-Menülinks nicht neu.
 
-Deployment: `composer install`, anschließend `drush cim` und `drush cr`
+Deployment: `composer install`, anschließend `php vendor/bin/dr config:import` und `php vendor/bin/dr cache:rebuild`
 ausführen. Der Konfigurationsimport aktiviert das Modul und übernimmt seine
 Einstellungen sowie die Berechtigung. Danach angemeldeten und anonymen Zugriff,
 Footer-Link, sichtbare Menüziele und den Ausschluss einzelner Datensätze manuell
@@ -384,8 +384,8 @@ Bereitstellung auf weiteren Umgebungen:
 
 ```bash
 composer install
-drush cim -y
-drush cr
+php vendor/bin/dr config:import --yes
+php vendor/bin/dr cache:rebuild
 ```
 
 Der nur lesende Integrationstest prüft die Listen und Spezialansichten,
@@ -393,7 +393,7 @@ Datensatzseiten, Anlegen/Bearbeiten/Löschen, Informations- und Startseite,
 gerendertes Gin-Markup sowie Zugriff und Cache-Metadaten:
 
 ```bash
-drush php:script web/modules/custom/ddbgo_gin/tests/php/breadcrumbs.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/breadcrumbs.test.php
 ```
 
 Zusätzlich im Browser bei schmaler Ansicht und Zoom prüfen: alle Texte bleiben
@@ -433,7 +433,7 @@ Die Assets werden an `field_group/element.horizontal_tabs` angehängt: Das
 JavaScript läuft nach FieldGroups Implementierung, bevor Drupal die Behaviors
 initialisiert. Core-/Contrib-Dateien, Templates und Konfiguration bleiben
 unverändert; ein Composer-Patch ist nicht erforderlich. Nach dem Deployment
-`drush cr` ausführen.
+`php vendor/bin/dr cache:rebuild` ausführen.
 
 Automatische Prüfung mit den tatsächlich installierten FieldGroup-Tabmethoden
 und ihrer Validierung:
@@ -471,7 +471,7 @@ Die Überschriften bleiben semantisch `h2`, verwenden optisch aber Gins
 Abstände, Zeilenhöhe und Schriftschnitt sind bei Gin für `h2` und `h3`
 bereits gleich und werden unverändert übernommen.
 
-Nach dem Deployment `drush config:import` und `drush cr` ausführen. Anschließend
+Nach dem Deployment `php vendor/bin/dr config:import` und `php vendor/bin/dr cache:rebuild` ausführen. Anschließend
 `/bookmarks` mit mehreren Kategorien manuell prüfen: HeadingsMap soll jede
 Kategorie als `h2` unter der Seitenüberschrift aufführen; die Tabellen sollen
 weiterhin den jeweiligen Kategorienamen tragen. Darstellung und Abstände
@@ -506,12 +506,12 @@ ihre jeweilige Auswahl; eine spätere Auswahl eines anderen Tabs wird nicht
 mitgelöscht. Bei abgelaufenem Formular muss die Auswahl erneut erfolgen.
 Die vorhandenen direkten Flag-Modulrouten und APIs werden nicht gesperrt.
 
-Deployment: `drush config:import` und `drush cr`. Der Import legt die neue
+Deployment: `php vendor/bin/dr config:import` und `php vendor/bin/dr cache:rebuild`. Der Import legt die neue
 Action an und stellt die Lesezeichen-View darauf um. Der Integrationstest
 verwendet ausschließlich eigene temporäre Datensätze mit Transaktions-Rollback:
 
 ```sh
-drush php:script web/modules/custom/ddbgo_gin/tests/php/bookmark-removal.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/bookmark-removal.test.php
 ```
 
 Lokal bestanden 47 Aktions-/Formularprüfungen sowie 21 ergänzende Prüfungen
@@ -571,7 +571,7 @@ Andere Flags erhalten keine Schließen-Schaltfläche. Ein Patch oder eine
 Konfigurationsänderung ist nicht nötig.
 
 ```sh
-drush cr
+php vendor/bin/dr cache:rebuild
 node --test web/modules/custom/ddbgo_gin/tests/js/bookmark-feedback.test.cjs
 ```
 
@@ -604,8 +604,8 @@ hier keine zusätzlichen Sticky-Köpfe mehr; das Öffnen eines weiteren
 Accordions kann deren Spaltenbreiten deshalb nicht mehr überschreiben.
 Die Umsetzung benötigt nur Konfiguration.
 
-Deployment: Konfiguration importieren (`drush cim`), danach Caches neu aufbauen
-(`drush cr`). Zur visuellen Kontrolle etwa auf `/node/220` nacheinander
+Deployment: Konfiguration importieren (`php vendor/bin/dr config:import`), danach Caches neu aufbauen
+(`php vendor/bin/dr cache:rebuild`). Zur visuellen Kontrolle etwa auf `/node/220` nacheinander
 „Kultur- und Wissenseinrichtungen“ und „Bestände“ öffnen und scrollen:
 Jede Tabelle soll einen normalen, zu ihren Daten passenden Tabellenkopf haben.
 
@@ -661,11 +661,11 @@ Label-Klassen unabhängig vom HTML-Tag; die lokale Hilfebutton-CSS-Regel
 berücksichtigt diese Klasse ebenfalls. Es ist kein zusätzliches JavaScript,
 Modul, Core-Patch oder Konfigurationsimport erforderlich.
 
-Nach dem Deployment `drush cr` ausführen. Automatische Renderprüfung ohne
+Nach dem Deployment `php vendor/bin/dr cache:rebuild` ausführen. Automatische Renderprüfung ohne
 Speichern von Inhalten oder Absenden von Formularen:
 
 ```bash
-drush php:script web/modules/custom/ddbgo_gin/tests/php/form-labels.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/form-labels.test.php
 ```
 
 Zur manuellen Prüfung die genannten Formulare anlegen und bearbeiten sowie
@@ -707,7 +707,7 @@ verschachtelten Details in einer Formular-Tabfläche. Äußere Tab-/Accordion-Ze
 und deren Inhaltsabstände bleiben erhalten. Der Scope nutzt das vom Server
 gerenderte `data-horizontal-tabs-panes`, funktioniert also auch vor der
 JavaScript-Initialisierung und nach AJAX-Neuaufbau. Kein zusätzlicher PHP-/Twig-
-oder JavaScript-Code und kein Konfigurationsimport sind nötig; danach `drush cr`.
+oder JavaScript-Code und kein Konfigurationsimport sind nötig; danach `php vendor/bin/dr cache:rebuild`.
 
 Tab-Reiter erhalten bei Mausbedienung einen dezenten Hover-Schatten; inaktive
 Reiter heben sich um 1 Pixel an. Die aktive Unterstreichung bleibt an ihrem Platz.
@@ -751,7 +751,7 @@ regulären Konfigurationsimport übernommen. Anschließend kann die Darstellung
 mit dem bestehenden Rendering-Test geprüft werden:
 
 ```sh
-drush php:script web/modules/custom/ddbgo_gin/tests/php/paragraph-display.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/paragraph-display.test.php
 ```
 
 Der Test rendert verschachtelte Beispiele ohne Speichern, pr?ft vollst?ndige
@@ -811,7 +811,7 @@ verwendet. `FieldHooks::objectFieldLabels()` liefert die Bezeichnungen
 zu den Feld-, Details- und Paragraph-Beschriftungen. Auch bei AJAX-Neuaufbau
 werden diese Titel übernommen.
 
-Deployment: `drush config:import` und `drush cr`. Anschließend die bestehenden
+Deployment: `php vendor/bin/dr config:import` und `php vendor/bin/dr cache:rebuild`. Anschließend die bestehenden
 `paragraph-display.test.php`- und `form-labels.test.php`-Renderprüfungen ausführen
 und die Tab-Namen sowie die Feldreihenfolge beim Wechsel zur Bearbeitung prüfen.
 
@@ -885,7 +885,7 @@ abschließend behoben. Auch enge E-Mail-/Paragraphs-Tabellen mit eingeblendeten
 Sortiergewichten müssen visuell geprüft werden; sie erhalten weder eine
 globale feste Spaltenverteilung noch ein pauschales Stapellayout.
 
-Deployment: `drush cr`; ein Konfigurationsimport ist nicht nötig.
+Deployment: `php vendor/bin/dr cache:rebuild`; ein Konfigurationsimport ist nicht nötig.
 Manuell in KWE-, Aggregator- und Bestandsformularen bei 200 % und 400 % Zoom
 sowie bei 320 CSS-Pixeln Breite prüfen: lange Bestandstags auswählen und die
 Vorschlagsliste öffnen, leere Select2-Mehrfachfelder anzeigen, Datei-Uploads
@@ -915,8 +915,8 @@ weder Validierungsregeln noch Browser-Validierungspopups und setzt keine
 pauschalen Alert-Rollen auf Fehler einer vollständig neu geladenen Seite.
 
 ```sh
-drush cr
-drush php:script web/modules/custom/ddbgo_gin/tests/php/form-errors.test.php
+php vendor/bin/dr cache:rebuild
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/form-errors.test.php
 ```
 
 Der Test rendert echte Node- und Paragraphs-Formulare mit ausschließlich im
@@ -1013,9 +1013,9 @@ vorhandene Ansagefunktion verwendet. Grundlage:
 [W3C: User Notifications](https://www.w3.org/WAI/tutorials/forms/notifications/).
 
 ```sh
-drush cim -y
-drush cr
-drush php:script web/modules/custom/ddbgo_gin/tests/php/page-feedback.test.php
+php vendor/bin/dr config:import --yes
+php vendor/bin/dr cache:rebuild
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/page-feedback.test.php
 node --test web/modules/custom/ddbgo_gin/tests/js/page-feedback.test.cjs
 ```
 
@@ -1060,8 +1060,8 @@ als Live-Region markiert noch Fokus, Filter, Ergebnisse oder sichtbare Texte
 verändert; eigenes JavaScript und ein Patch sind nicht nötig.
 
 ```sh
-drush cr
-drush php:script web/modules/custom/ddbgo_gin/tests/php/views-empty-status.test.php
+php vendor/bin/dr cache:rebuild
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/views-empty-status.test.php
 ```
 
 Zusätzlich mit NVDA oder VoiceOver die AJAX-Listen
@@ -1089,7 +1089,7 @@ konkreten Feldbeschriftung. Die CSS-Korrektur löst diesen eigenen Befund
 ausdrücklich nicht. Dafür müsste die bestehende Tagify-Integration den
 Labelbezug übernehmen.
 
-Nach dem Deployment `drush cr` ausführen. Suche sowie Anlege- und
+Nach dem Deployment `php vendor/bin/dr cache:rebuild` ausführen. Suche sowie Anlege- und
 Bearbeitungsformulare manuell prüfen: Das zusätzliche Hilfsinput darf nicht
 mehr als unbeschriftetes Eingabefeld erscheinen. Tags hinzufügen und entfernen,
 einschließlich nach AJAX-Neuaufbau, und die übermittelten beziehungsweise
@@ -1229,7 +1229,7 @@ bleiben bei Select2. Der separate Befund zu Popup-Rollen und `aria-controls`
 wird damit nicht behoben. Fehlt schon am Originalfeld ein Name, bleibt die
 Select2-Beschriftung als Rückfall erhalten; der Fix erfindet keine Feldtexte.
 Ein neues Modul, Composer-Patch oder Konfigurationsimport ist nicht nötig.
-Nach dem Deployment `drush cr` ausführen.
+Nach dem Deployment `php vendor/bin/dr cache:rebuild` ausführen.
 
 Lokaler Regressionstest mit der installierten Bibliothek und Drupal-Integration:
 
@@ -1304,7 +1304,7 @@ dessen JavaScript ersetzt. Eine Mikrotask wartet auf die Initialisierung;
 neue Schalter nach AJAX-Austausch. Die Sortierfunktion, Formularwerte, Ziehgriffe
 und die normale Tabfolge werden nicht verändert. Der zuvor festgestellte
 Semantik-Befund der Ziehgriffe bleibt separat offen. Ein Modul, Composer-Patch
-oder Konfigurationsimport ist nicht erforderlich; nach dem Deployment `drush cr`.
+oder Konfigurationsimport ist nicht erforderlich; nach dem Deployment `php vendor/bin/dr cache:rebuild`.
 
 Dies ist eine Bedienungsverbesserung. [WCAG 2.4.3](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)
 fordert eine sinnvolle Fokusreihenfolge, keine pauschale Fokusverlagerung oder
@@ -1357,7 +1357,7 @@ vom Theme. Betroffen sind Tagify-Select-Felder, einschließlich Bestandstags
 in Anlege-/Bearbeitungsformularen und Suchfiltern. Autocomplete- und Select2-
 Widgets werden nicht verändert. Die Initialisierung wartet auf die vorhandenen
 Drupal-Behaviors; `once` verhindert doppelte Handler, auch bei AJAX-Neuaufbau.
-Nach dem Deployment `drush cr` ausführen; ein Konfigurationsimport ist nicht nötig.
+Nach dem Deployment `php vendor/bin/dr cache:rebuild` ausführen; ein Konfigurationsimport ist nicht nötig.
 
 Die Testseite verwendet die installierte Tagify-Bibliothek und den Drupal-Wrapper
 mit lokalen Optionen und abgefangenen Formularübermittlungen:
@@ -1440,7 +1440,7 @@ unter `/search/bestand` prüfen. Der Browserdurchlauf steht lokal noch aus.
 Formularvalidierung, Normalisierung und Filteraufbau bleiben in PHP/Form API.
 CSS übernimmt Gestaltung, Umbrüche und responsive Anordnung.
 
-Nach Änderungen an Templates, Theme-Hooks oder Libraries: `drush cr`.
+Nach Änderungen an Templates, Theme-Hooks oder Libraries: `php vendor/bin/dr cache:rebuild`.
 Zur Prüfung Anlegeformulare aller vier Inhaltstypen, alle sieben Suchseiten,
 Inhaltsseiten mit Lesezeichen und die mobile Navigation öffnen. Hilfenamen
 bereits im Seitenquelltext kontrollieren; Klick, Tastatur, AJAX und einen
@@ -1550,10 +1550,10 @@ Nach Änderungen an Hook-Klassen den Drupal-Cache neu aufbauen. Die Tests
 laufen in der installierten DDBgo-Umgebung vom Projektverzeichnis aus.
 
 ```sh
-vendor/bin/drush cr
-vendor/bin/drush php:script web/modules/custom/ddbgo_gin/tests/php/build-info.test.php
-vendor/bin/drush php:script web/modules/custom/ddbgo_gin/tests/php/hooks.test.php
-vendor/bin/drush php:script web/modules/custom/ddbgo_gin/tests/php/module.test.php
+php vendor/bin/dr cache:rebuild
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/build-info.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/hooks.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/module.test.php
 ```
 
 `build-info.test.php` prüft die Versionsanzeige mit temporären Umgebungsvariablen.
@@ -1598,8 +1598,8 @@ kommen unverändert aus den vorhandenen Formatter-Templates. Die normale
 Datensatz-Bearbeitung und andere Drupal-Kontextmenüs bleiben verfügbar.
 Zusätzliche Hooks, JavaScript oder Patches sind dafür nicht nötig.
 
-Deployment: Konfiguration importieren (`drush cim`), danach Caches neu aufbauen
-(`drush cr`). Zur Kontrolle auf `/search/kwe`, `/search/person`, `/search/bestand`
+Deployment: Konfiguration importieren (`php vendor/bin/dr config:import`), danach Caches neu aufbauen
+(`php vendor/bin/dr cache:rebuild`). Zur Kontrolle auf `/search/kwe`, `/search/person`, `/search/bestand`
 und `/search/bestand/europeana` mit Tab über die jeweiligen Links gehen:
 Die zusätzlichen Formatter-Schaltflächen dürfen nicht mehr in der Tabfolge
 erscheinen. Die Linkausgabe und fehlende Formatter-Kontextplatzhalter lassen
@@ -1620,8 +1620,8 @@ Personenliste verwendet „Telefonnummer“ statt „Tel.“. In der Europeana-L
 heißen Spalte und Datumsfilter „Datum des Lieferstatus“; gemeint ist der Status
 der Europeana-Lieferung. Die Suchhilfetexte nennen dieselben Spaltennamen.
 
-Deployment: Konfiguration importieren (`drush cim`), danach Caches neu aufbauen
-(`drush cr`).
+Deployment: Konfiguration importieren (`php vendor/bin/dr config:import`), danach Caches neu aufbauen
+(`php vendor/bin/dr cache:rebuild`).
 
 Die Rollenspalten der Beziehungstabellen auf Personenseiten heißen passend
 zum verknüpften Datensatz „Rolle zum Aggregator“, „Rolle zum Bestand“ und
@@ -1654,7 +1654,7 @@ ersetzt: Ungültige Eingaben öffnen umgebende Details anhand von `open` statt
 des entfernten ARIA-Attributs. Das erhält insbesondere die Validierung bei
 den auf mobilen Bildschirmen als Details dargestellten Tabs.
 
-Deployment: Caches neu aufbauen (`drush cr`). Zur Kontrolle im gerenderten HTML
+Deployment: Caches neu aufbauen (`php vendor/bin/dr cache:rebuild`). Zur Kontrolle im gerenderten HTML
 prüfen, dass jedes Filter-`<summary>` mit `aria-controls` genau einen vorhandenen
 Inhaltswrapper referenziert. Im Browser geöffneten und geschlossenen Zustand,
 Enter- und Leertastenbedienung sowie den nativen geöffneten Zustand prüfen. Auch bei mehreren
@@ -1682,7 +1682,7 @@ Operatorwechsel übernimmt weiterhin Drupals vorhandene Sichtbarkeitssteuerung.
 Prüfung der gerenderten Formulare und wiederverwendbaren Erkennung:
 
 ```sh
-vendor/bin/drush php:script web/modules/custom/ddbgo_gin/tests/php/date-filters.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/date-filters.test.php
 ```
 
 Views kann die letzte Filterauswahl in der Sitzung speichern. Damit kann eine
@@ -1706,7 +1706,7 @@ Reset von AJAX ausnimmt. Suchen und andere AJAX-Aktionen bleiben unverändert.
 Regressionstest (keine gespeicherten Inhalte oder Konfiguration werden verändert):
 
 ```sh
-vendor/bin/drush php:script web/modules/custom/ddbgo_gin/tests/php/exposed-reset.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/exposed-reset.test.php
 ```
 
 Der Test prüft wechselnde Sitzungswerte und die Reset-/Cache-Anbindung aller
@@ -1745,8 +1745,8 @@ kann das Tag-Feld verschwinden lassen. Eine Neuindexierung ist nicht nötig,
 da die Begriffs-IDs bereits indexiert sind:
 
 ```sh
-drush config:import
-drush cache:rebuild
+php vendor/bin/dr config:import
+php vendor/bin/dr cache:rebuild
 ```
 
 Wenn der laufende Webserver das Feld trotzdem nicht ausgibt, unter
@@ -1759,7 +1759,7 @@ die Bestandsliste zusätzlich als angemeldeter Benutzer per HTTP prüfen.
 Regressionstest nach Aktivierung und Konfigurationsimport:
 
 ```sh
-drush php:script web/modules/custom/ddbgo_gin/tests/php/bestand-facets.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/bestand-facets.test.php
 ```
 
 Der Test benötigt einen indexierten Bestand mit mindestens zwei Tags. Er
@@ -1784,7 +1784,7 @@ Die Tags stehen nebeneinander und brechen bei Platzmangel in die nächste Zeile 
 Prüfung mit zwei vorhandenen Bestandstags, ohne Inhaltsänderungen:
 
 ```sh
-drush php:script web/modules/custom/ddbgo_gin/tests/php/bestand-tags.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/bestand-tags.test.php
 ```
 
 ## HTML-Fehler aus der Nu-Prüfung
@@ -1836,15 +1836,15 @@ verbleibenden Meldungen betreffen ausschließlich den beschriebenen Core-Befund.
 Die Prüfung erfasst serverseitiges HTML; browserseitige Interaktionen und
 Screenreader-Ausgaben benötigen weiterhin einen manuellen Test.
 
-Deployment: Konfiguration importieren (`drush cim`), danach Caches neu aufbauen
-(`drush cr`). Bei Gin-Updates die drei übernommenen Twig-Templates sowie den
+Deployment: Konfiguration importieren (`php vendor/bin/dr config:import`), danach Caches neu aufbauen
+(`php vendor/bin/dr cache:rebuild`). Bei Gin-Updates die drei übernommenen Twig-Templates sowie den
 Fokushelfer mit den aktuellen Contrib-Versionen vergleichen.
 
 ```sh
 node --test web/modules/custom/ddbgo_gin/tests/js/scrollsync.test.cjs web/modules/custom/ddbgo_gin/tests/js/focus-helpers.test.cjs web/modules/custom/ddbgo_gin/tests/js/tab-validation.test.cjs
-drush php:script web/modules/custom/ddbgo_gin/tests/php/html-markup.test.php
-drush php:script web/modules/custom/ddbgo_gin/tests/php/form-labels.test.php
-drush php:script web/modules/custom/ddbgo_gin/tests/php/details-help.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/html-markup.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/form-labels.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/details-help.test.php
 ```
 
 Die Tests prüfen Scrollpaare, AJAX-Listener, Fokusübertragung mit Gins echter
@@ -1863,7 +1863,7 @@ beim Drucken und im erzwungenen Farbmodus bleibt der Text auch dort sichtbar.
 Beide Templates teilen sich `ddbgo_gin.record-status.css`.
 
 ```sh
-drush php:script web/modules/custom/ddbgo_gin/tests/php/record-status-display.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/record-status-display.test.php
 ```
 
 Ältere Datenbanken mit ausstehendem Update 11002 oder unterbrochener

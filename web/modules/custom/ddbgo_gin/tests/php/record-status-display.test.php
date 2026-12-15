@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Read-only formatter/template checks; run through drush php:script.
+ * Read-only formatter/template checks; run through php vendor/bin/dr php:script.
  */
 
 use Drupal\Core\Entity\Entity\EntityViewDisplay;

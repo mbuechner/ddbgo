@@ -7,11 +7,12 @@ Wiederherstellung erhalten. Seit der Umstellung wird es nicht mehr aktualisiert.
 
 ## Alte Backups und unterbrochene Migrationen
 
-Vor einem automatisierten Deployment mit `drush -y` den Stand der Datenbank
-prüfen. Unter Windows im Projektverzeichnis `.\drush.cmd` für `drush` verwenden.
+Vor einem automatisierten Deployment den Stand der Datenbank prüfen.
+Unter Windows kann im Projektverzeichnis `.\drush.cmd` anstelle von
+`php vendor/bin/dr` verwendet werden.
 
 ```sh
-drush php:eval "var_export(['schema' => \Drupal::service('update.update_hook_registry')->getInstalledVersion('ddbgo_gin'), 'status_migrating' => (bool) \Drupal::state()->get('ddbgo_gin.status_migrating')]);"
+php vendor/bin/dr php:eval "var_export(['schema' => \Drupal::service('update.update_hook_registry')->getInstalledVersion('ddbgo_gin'), 'status_migrating' => (bool) \Drupal::state()->get('ddbgo_gin.status_migrating')]);"
 ```
 
 Bei `schema` ab `11002` und `status_migrating` gleich `false` ist kein
@@ -36,5 +37,5 @@ Der folgende Test prüft die Upgrade- und Importsperren, die Konfiguration und
 die Twig-Ausgabe. Für die Migrationszustände verwendet er nur Daten im Speicher.
 
 ```sh
-drush php:script web/modules/custom/ddbgo_gin/tests/php/status-migration.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/status-migration.test.php
 ```

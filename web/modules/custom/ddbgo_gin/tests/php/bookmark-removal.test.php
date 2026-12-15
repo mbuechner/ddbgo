@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Bookmark removal integration checks; run through drush php:script only.
+ * Bookmark removal integration checks; run through php vendor/bin/dr php:script only.
  *
  * Creates temporary users, nodes and flaggings in one rolled-back transaction.
  * Existing users, bookmarks, roles and configuration are never modified.

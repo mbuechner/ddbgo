@@ -5,7 +5,7 @@
  * Read-only checks for feedback after full-page form submissions.
  *
  * Run after rebuilding the cache and importing the Toastify settings:
- *   drush php:script web/modules/custom/ddbgo_gin/tests/php/page-feedback.test.php
+ *   php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/page-feedback.test.php
  *
  * Uses actual Gin/Gin Frontend/Claro templates and Core's HTML renderer. An
  * isolated messenger backed by an in-memory session protects existing flash

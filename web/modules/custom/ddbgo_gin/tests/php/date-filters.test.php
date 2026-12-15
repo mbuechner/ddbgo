@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Read-only date filter rendering regression; run through drush php:script.
+ * Read-only date filter rendering regression; run through php vendor/bin/dr php:script.
  */
 
 use Drupal\Core\Form\FormState;

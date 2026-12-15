@@ -12,11 +12,16 @@ Taxonomiewerte werden ausschließlich gelesen. Nach Import der Indexkonfiguratio
 alle KWE-Einträge zur Neuindexierung vormerken und anschließend indexieren:
 
 ```sh
-drush search-api:reset-tracker suche_kwe
-drush search-api:index suche_kwe
+php vendor/bin/dr php:script ../drush/reindex.php -- suche_kwe
 ```
 
-Ein Löschen des bestehenden Index ist dafür nicht erforderlich.
+Das [Wartungsskript](../../../../drush/reindex.php) ersetzt die bisherigen
+Search-API-Befehle `search-api:reset-tracker` und `search-api:index`, die in
+der Drupal-CLI mit Search API 1.44 fehlen. Es verarbeitet jeweils einen
+aktiven, beschreibbaren Index in Gruppen, ohne den Index zu leeren.
+Bei unvollständiger Erfassung oder fehlendem Fortschritt bricht es mit
+einem Fehler ab. In diesem Fall den Index unter `/admin/config/search/search-api`
+und das Drupal-Protokoll prüfen.
 
 # Änderungen an rückwärts verknüpften Inhalten
 
@@ -33,11 +38,9 @@ Nach dem Deployment den Cache neu aufbauen, damit die neuen Hooks und der
 Service erkannt werden. Bereits veraltete Suchtexte einmalig neu indexieren:
 
 ```sh
-drush cr
-drush search-api:reset-tracker personen
-drush search-api:index personen
-drush search-api:reset-tracker aggregator
-drush search-api:index aggregator
+php vendor/bin/dr cache:rebuild
+php vendor/bin/dr php:script ../drush/reindex.php -- personen
+php vendor/bin/dr php:script ../drush/reindex.php -- aggregator
 ```
 
 Die isolierten Regressionstests benötigen keine Drupal-Datenbank und schreiben
@@ -71,15 +74,15 @@ Hervorhebung und Views verwenden anschließend dieselben ursprünglichen
 Feldwerte. Cache-Tags für Nodes, Paragraphen, Rollen und URL-Aliase halten auch
 gespeicherte Suchergebnisse nach Änderungen aktuell. Die Indexfelder und ihre
 Werte ändern sich nicht; eine Neuindexierung ist für diese Optimierung nicht
-nötig. Nach dem Deployment den Cache mit `drush cr` neu aufbauen.
+nötig. Nach dem Deployment den Cache mit `php vendor/bin/dr cache:rebuild` neu aufbauen.
 
 Die isolierten und nativen Regressionstests lassen sich so ausführen:
 
 ```sh
 php web/modules/custom/ddbgo_search/tests/php/person-relations.test.php
-php vendor/bin/drush.php php:script web/modules/custom/ddbgo_search/tests/php/person-search-batch.test.php
-php vendor/bin/drush.php php:script web/modules/custom/ddbgo_search/tests/php/person-role-output.test.php
-php vendor/bin/drush.php php:script web/modules/custom/ddbgo_search/tests/php/kwe-sector-dependencies.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_search/tests/php/person-search-batch.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_search/tests/php/person-role-output.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_search/tests/php/kwe-sector-dependencies.test.php
 ```
 
 Rollenbezeichnungen werden als Text in die verlinkte HTML-Ausgabe eingefügt.
@@ -90,6 +93,6 @@ Rollenkopien in einem isolierten Speichercache.
 `KweSectorDependenciesSubscriber` registriert die Namen von Sparte und
 Untersparte als Abhängigkeiten des berechneten KWE-Feldes bei Search API.
 Änderungen und Löschungen dieser Begriffe merken die referenzierenden KWEs zur
-Neuindexierung vor. Nach dem Deployment `drush cr` ausführen, damit der neue
+Neuindexierung vor. Nach dem Deployment `php vendor/bin/dr cache:rebuild` ausführen, damit der neue
 Subscriber und das erneuerte Beziehungsmapping aktiv werden. Bereits veraltete
 KWE-Suchtexte wie oben beschrieben einmalig neu indexieren.

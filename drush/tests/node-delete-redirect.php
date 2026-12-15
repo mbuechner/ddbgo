@@ -4,7 +4,7 @@
  * @file
  * Verifies configured node deletion redirects without saving/deleting content.
  *
- * Run: .\drush.cmd php:script drush/tests/node-delete-redirect.php
+ * Run: .\drush.cmd php:script ../drush/tests/node-delete-redirect.php
  *
  * Uses the installed NodeDeleteForm and its complete submit-handler chain,
  * followed by Core's FormSubmitter and RedirectResponseSubscriber. Node doubles

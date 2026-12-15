@@ -57,10 +57,11 @@ DDBgo is developed using the package manager [Composer](https://getcomposer.org/
    CONFIG_IMPORT_ON_STARTUP=no
    CACHEREBUILD_ON_STARTUP=no
    ```
-3. Use [Drush](https://www.drush.org/) command to run local server: `vendor/bin/drush rs`
-4. Access via  http://127.0.0.1:8888
+3. Start the development server with `php vendor/bin/dr server -v --port=8888 --suppress-login`.
+4. Open http://127.0.0.1:8888.
 
-If you start with a blank database, import the configuration from [config/sync](config/sync) with `vendor/bin/drush config:import`.
+After installing Drupal, import the project configuration from [config/sync](config/sync)
+with `php vendor/bin/dr config:import`.
 
 ### Environment variables
 The following environment variables are used by DDBgo and can be set via `.env`.
@@ -82,7 +83,7 @@ The following environment variables are used by DDBgo and can be set via `.env`.
 | `REDIS_HOST` | No | `127.0.0.1` | Redis host name or IP address (used when `USE_REDIS=true`). |
 | `REDIS_PORT` | No | `6379` | Redis TCP port (used when `USE_REDIS=true`). |
 | `REDIS_PASSWORD` | No | not set | Redis password (used when `USE_REDIS=true` and authentication is enabled). |
-| `DRUSH_OPTIONS_URI` | No | not set | Optional Drush URI override for CLI commands. |
+| `DRUPAL_URI` | No | `http://localhost:8888` on Windows, `http://localhost` elsewhere | Drupal CLI base URL. `--url` takes precedence. Existing `DRUSH_OPTIONS_URI` settings work as a fallback. |
 | `UPDATEDB_ON_STARTUP` | No | `no` | Runs Drupal database updates when the container starts if set to `yes`. |
 | `CONFIG_IMPORT_ON_STARTUP` | No | `no` | Imports the Drupal configuration from [config/sync](config/sync) when the container starts if set to `yes`. |
 | `CACHEREBUILD_ON_STARTUP` | No | `no` | Rebuilds Drupal caches when the container starts if set to `yes`. |
@@ -118,17 +119,24 @@ the corrected lockfile. Deploy a newly built image to repair a running cluster.
 6. Update Drupal core and its locked dependencies:
    `composer update drupal/core-* --with-all-dependencies`
 
-### Drush commands
-1. Update Drupal's database: 
-   `vendor/bin/drush updatedb`
-2. Rebuild cache: 
-   `vendor/bin/drush cr`
-3. Runs PHP's built-in HTTP server (for development only): 
-   `vendor/bin/drush rs`
-4. Export all configuration to folder [config/sync](config/sync): 
-   `vendor/bin/drush config:export`.
-5. Import all configuration from folder [config/sync](config/sync): 
-   `vendor/bin/drush config:import`.
+### Drupal CLI and Drush 15
+
+Drush 15 adds commands to Drupal's CLI. Run these from the project directory.
+On Windows, `.\drush.cmd` can replace `php vendor/bin/dr`. See the
+[CLI guide](drush/README.md) for site URLs, script paths and upgrade checks.
+
+| Task | Command |
+|---|---|
+| Show site status | `php vendor/bin/dr system:status` |
+| List pending updates | `php vendor/bin/dr updatedb:status --format=json` |
+| Apply database updates | `php vendor/bin/dr updatedb` |
+| Rebuild caches | `php vendor/bin/dr cache:rebuild` |
+| Export configuration to [config/sync](config/sync) | `php vendor/bin/dr config:export` |
+| Import configuration from [config/sync](config/sync) | `php vendor/bin/dr config:import` |
+
+The container runs the selected [startup tasks](scripts/drupal-maintenance.sh)
+in order (database updates, configuration import, cache rebuild) and stops
+the maintenance script on the first failure. All three are opt-in.
 
 ## Docker
 Yes, there's a docker container for DDBgo available at GitHub: https://github.com/mbuechner/ddbgo/pkgs/container/ddbgo%2Fddbgo
@@ -158,13 +166,12 @@ und unabhängig vom Chart veröffentlicht.
    http://localhost:8080/
    
 ## Cron job
-It's important to run Drupal's Cron job regularly. It's recommended to trigger it *every minute* with a forbidden concurrency from an external cron job. The [Drush command](https://docs.drush.org/en/8.x/cron/) is a simple way to execute Drupal's cron job.
-Run:
+
+The container runs [Drupal cron](config/cron/ddbgo) every minute via Supercronic.
+Avoid scheduling a second job for the same site. To run it manually in the container, use
+
+```sh
+/var/www/html/vendor/bin/dr system:cron --quiet --no-interaction
 ```
-> /var/www/html/vendor/bin/drush --root /var/www/html/web/ --quiet cron > /dev/stdout
-```
-Cron task:
-```
-*/1 * * * * /var/www/html/vendor/bin/drush --root /var/www/html/web/ --quiet cron > /dev/stdout
-```
-More information about cron at the [Drupal documentation](https://www.drupal.org/docs/administering-a-drupal-site/cron-automated-tasks/cron-automated-tasks-overview).
+
+See the [Drupal cron documentation](https://www.drupal.org/docs/administering-a-drupal-site/cron-automated-tasks/cron-automated-tasks-overview).

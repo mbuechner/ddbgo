@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Read-only integration checks; run through drush php:script (see README).
+ * Read-only integration checks; run through php vendor/bin/dr php:script (see README).
  *
  * No form is submitted, no entity is saved and no configuration is imported.
  */

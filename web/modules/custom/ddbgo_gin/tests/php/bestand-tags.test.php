@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Read-only formatter/filter checks. Run with drush php:script; no nodes saved.
+ * Read-only formatter/filter checks. Run with php vendor/bin/dr php:script; no nodes saved.
  */
 
 use Drupal\Core\Session\UserSession;

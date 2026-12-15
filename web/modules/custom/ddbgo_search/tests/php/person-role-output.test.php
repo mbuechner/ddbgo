@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Read-only native role output regressions; run with drush php:script.
+ * Read-only native role output regressions; run with php vendor/bin/dr php:script.
  * Requires a published host with a person and role for each relation bundle.
  * Changes only unsaved role copies in an isolated in-memory storage cache.
  */

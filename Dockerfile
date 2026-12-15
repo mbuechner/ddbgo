@@ -1,7 +1,8 @@
 FROM composer:2 AS cchain
 COPY . /tmp/ddbgo
 WORKDIR /tmp/ddbgo
-RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
+RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader \
+    && test -x vendor/bin/dr
 
 FROM php:8.5-fpm-alpine
 LABEL org.opencontainers.image.authors="m.buechner@dnb.de"
@@ -18,6 +19,7 @@ RUN set -eux; \
      \
      apk add --no-cache --virtual .build-deps \
           freetype-dev \
+          imagemagick-dev \
           libjpeg-turbo-dev \
           libpng-dev \
           libwebp-dev \
@@ -42,8 +44,8 @@ RUN set -eux; \
           pdo_mysql \
           pdo_pgsql \
           zip; \
-     pecl install apcu redis; \
-     docker-php-ext-enable apcu redis; \
+     pecl install apcu redis imagick; \
+     docker-php-ext-enable apcu redis imagick; \
      \
      runDeps="$( \
           scanelf --needed --nobanner --format '%n#p' --recursive /usr/local \
@@ -103,7 +105,7 @@ RUN \
     mkdir /var/cache/nginx; \
     chgrp -R ${RUN_GROUP} /run /var/cache/nginx/ /var/lib/nginx/ /var/log/nginx/ /var/www/html/ /etc/ssl/mycert.pem /etc/ssl/mykey.pem /etc/nginx/.authpasswd; \
     chmod -R g=u /run/ /etc/nginx/conf.d/ /etc/nginx/*.conf /var/cache/nginx/ /var/lib/nginx/ /var/log/nginx/ /var/www/html/ /etc/ssl/mycert.pem /etc/ssl/mykey.pem /etc/nginx/.authpasswd; \
-    chmod 751 /usr/local/bin/docker-php-entrypoint-drupal /usr/local/bin/drupal-maintenance /var/www/html/vendor/drush/drush/drush /var/www/html/web/sites/default; \
+    chmod 751 /usr/local/bin/docker-php-entrypoint-drupal /usr/local/bin/drupal-maintenance /var/www/html/vendor/bin/dr /var/www/html/web/sites/default; \
     chmod 440 /var/www/html/web/sites/default/*.php /var/www/html/web/sites/default/*.yml; \
     \
     # add permissions for suervisor & nginx user
@@ -118,7 +120,7 @@ RUN \
     pecl clear-cache || true; \
     rm -rf /tmp/* /var/tmp/* /root/.cache /tmp/pear;
 
-# Expose build metadata to PHP-FPM and Drush in the runtime image.
+# Expose build metadata to PHP-FPM and the Drupal CLI in the runtime image.
 ENV APP_REPOSITORY=$VCS_REPOSITORY \
     APP_COMMIT=$VCS_REF \
     APP_VERSION=$VCS_TAG \
@@ -129,6 +131,9 @@ LABEL org.opencontainers.image.source=$VCS_REPOSITORY \
 
 # Switch to use a non-root user
 USER ${RUN_USER}:${RUN_GROUP}
+
+# Verify the CLI and the project's image extensions after removing build deps.
+RUN dr --version && php --ri gd > /dev/null && php --ri imagick > /dev/null
 
 ENTRYPOINT ["docker-php-entrypoint-drupal"]
 
