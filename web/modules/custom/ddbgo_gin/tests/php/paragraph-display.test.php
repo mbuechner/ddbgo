@@ -7,6 +7,7 @@
 
 use Drupal\Core\Entity\Entity\EntityViewDisplay;
 use Drupal\Core\Session\UserSession;
+use Drupal\ddbgo_gin\Hook\FieldHooks;
 use Drupal\node\Entity\Node;
 use Drupal\paragraphs\Entity\Paragraph;
 use Drupal\taxonomy\Entity\Term;
@@ -58,7 +59,7 @@ try {
     $check(($list_display->getComponent($field)['settings']['view_mode'] ?? '') !== 'ddbgo_object_details', 'List display retains its original paragraph mode');
     $build[$field] = $node->get($field)->view($full_display->getComponent($field));
   }
-  ddbgo_gin_node_view_alter($build, $node, $full_display);
+  Drupal::moduleHandler()->invoke('ddbgo_gin', 'node_view_alter', [&$build, $node, $full_display]);
   foreach ($fields as $field => $expected) {
     foreach ([$display->toArray(), $source] as $config) {
       $check($config['content'][$field]['label'] === 'inline', "$field has a visible label");
@@ -82,7 +83,7 @@ try {
   }
   foreach (['default', 'listenansicht', 'preview', 'teaser'] as $mode) {
     $other = ['#view_mode' => $mode, 'field_ddb_objekte' => []];
-    ddbgo_gin_node_view_alter($other, $node, $display);
+    Drupal::moduleHandler()->invoke('ddbgo_gin', 'node_view_alter', [&$other, $node, $display]);
     $check(!isset($other['field_ddb_objekte']['#attributes']), "$mode does not opt into object styling");
   }
   $paragraph = $object(3792);
@@ -116,7 +117,7 @@ try {
   $empty_form = Drupal::service('entity.form_builder')->getForm(Node::create(['type' => 'bestand']), 'default');
   foreach (array_keys($fields) as $field) {
     $check(in_array('ddbgo-object-widget', $empty_form[$field]['#attributes']['class'] ?? [], TRUE), 'Empty add widgets have the same scope');
-    $check((string) $empty_form[$field]['widget']['title']['#value'] === (string) ddbgo_gin_object_field_labels()[$field], 'Empty widget retains its local title');
+    $check((string) $empty_form[$field]['widget']['title']['#value'] === (string) FieldHooks::objectFieldLabels()[$field], 'Empty widget retains its local title');
   }
 
   $full = Drupal::entityTypeManager()->getViewBuilder('node')->view($node, 'full');

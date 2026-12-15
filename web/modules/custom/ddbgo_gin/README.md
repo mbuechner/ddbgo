@@ -353,12 +353,12 @@ bei Verwendung des Frontend-Themes als Verwaltungsrouten kennzeichnet.
 
 Zwei kleine Integrationen im bestehenden Modul sind erforderlich:
 
-- `ddbgo_gin_theme_registry_alter()` entfernt ausschließlich in Gin Frontend
+- `ThemeHooks::themeRegistryAlter()` entfernt ausschließlich in Gin Frontend
   die Breadcrumb-Preprocessor von Gin und Gin Frontend. Gin würde sonst auf
   Datensatzseiten alle fachlichen Vorfahren entfernen. Core-Preprocessing,
   Gin-Templates und die Darstellung bleiben erhalten. Die Registry des
   Verwaltungs-Themes Gin wird nicht verändert.
-- `ddbgo_gin_system_breadcrumb_alter()` ergänzt auf Bearbeitungs- und
+- `BreadcrumbHooks::systemBreadcrumbAlter()` ergänzt auf Bearbeitungs- und
   Löschseiten den Link zum Datensatz und die unverlinkte Aktion „Bearbeiten“
   beziehungsweise „Löschen“. Entity-Regeln des Moduls gelten für alle drei
   Routen gemeinsam und können diese Unterscheidung nicht selbst konfigurieren.
@@ -806,7 +806,7 @@ Reihenfolge. Field-Group-Children und Rendergewichte bilden diese Ordnung ab.
 Die Einstellungen liegen in den Form-/View-Displays und Feldkonfigurationen
 unter `config/sync`. Bestehende Gruppen-IDs werden weiterhin für Tab-Verweise
 und die Wiederherstellung beim Wechsel zwischen Ansicht und Bearbeitung
-verwendet. Der lokale `ddbgo_gin_object_field_labels()`-Helper verwendet
+verwendet. `FieldHooks::objectFieldLabels()` liefert die Bezeichnungen
 `Europeana-Objekte: Content-Tier` bzw. `Europeana-Objekte: Metadata-Tier` passend
 zu den Feld-, Details- und Paragraph-Beschriftungen. Auch bei AJAX-Neuaufbau
 werden diese Titel übernommen.
@@ -1493,21 +1493,23 @@ Tests ersetzen keinen manuellen Test mit NVDA oder VoiceOver.
 
 | Bereich | Zuständigkeit |
 | --- | --- |
-| `ddbgo_gin.module` | Drupal-Hooks, Theme-Auswahl, Suchfilter, Lesezeichen und Formularnormalisierung |
+| [`src/Hook/`](src/Hook/) | Drupal-Hooks für Templates, Seitenelemente, Formulare, Felder, Suchfilter und Lesezeichen |
+| [`StatusHooks`](src/Hook/StatusHooks.php) | Statusbericht mit den im Docker-Build eingesetzten Versionsdaten, Update-Prüfung und Schreibsperre |
+| `GinTheme` / `BundleResolver` | Aktives Theme und Inhaltstyp für Darstellung und Navigation |
 | `DdbgoWorkspaceNavigationBlock` | Zugriffsgeprüfte Menüstruktur, aktuelle Links und Cache-Metadaten |
 | `RouteSubscriber` / `UserKeyAuthAccessCheck` | Titel der Anlegeformulare und Zugriffsprüfung für API-Schlüssel |
 | `ddbgo_gin.libraries.yml` | Assets und Abhängigkeiten; Kommentare nennen die jeweilige Einbindestelle |
 | `ddbgo_gin.services.yml` / `ddbgo_gin.permissions.yml` | Registrierung der Route-/Access-Dienste und der administrativen Berechtigung |
-| `ddbgo_gin.install` | Statusanzeige mit beim Build ersetzten Versionsplatzhaltern |
+| `ddbgo_gin.install` | Prozedurales `hook_update_last_removed()` für Update 11002 |
 
 Das Modul hat keine eigene installierbare Fachkonfiguration. Menüdefinitionen,
 Blockplatzierungen, Gin-Einstellungen sowie Such- und Feldhilfen liegen in der
 Projektkonfiguration unter `config/sync`. Diese Einstellungen werden durch die
 Darstellungshooks verwendet, nicht beim Seitenaufruf umgeschrieben.
 
-`ddbgo_gin_is_theme()` prüft das aktive Theme einschließlich seiner Basisthemes.
-Die Abfrage wird bewusst nicht statisch zwischengespeichert: Theme-Wechsel während
-des Renderns müssen sofort berücksichtigt werden. Form-API-Normalisierung und
+`GinTheme::isActive()` prüft das aktive Theme einschließlich seiner Basisthemes
+bei jedem Aufruf, damit Theme-Wechsel während des Renderns sofort berücksichtigt
+werden. Form-API-Normalisierung und
 Unique-Field-Schutz gelten dagegen auch außerhalb von Gin.
 
 Bei Vereinfachungen müssen folgende Verträge erhalten bleiben:
@@ -1524,18 +1526,23 @@ Bei Vereinfachungen müssen folgende Verträge erhalten bleiben:
 - Die bestehende Trim-/NFC-Normalisierung läuft vor den Formularvalidatoren der vier
   Inhaltstypen. Sie gehört zum Speichern und ist unabhängig von der Suchindexierung.
 
-## PHP-/Twig-Integrationstest
+## PHP- und Twig-Integrationstests
 
-In der installierten DDBgo-Umgebung vom Projektverzeichnis aus:
+Nach Änderungen an Hook-Klassen den Drupal-Cache neu aufbauen. Die Tests
+laufen in der installierten DDBgo-Umgebung vom Projektverzeichnis aus.
 
 ```sh
+vendor/bin/drush cr
+vendor/bin/drush php:script web/modules/custom/ddbgo_gin/tests/php/hooks.test.php
 vendor/bin/drush php:script web/modules/custom/ddbgo_gin/tests/php/module.test.php
 ```
 
-Der Test prüft Theme-Wechsel, Bereichszuordnung, Attribute, Suchparameter und die
-Beschriftungspositionen vor/hinter Eingabefeldern einschließlich unsichtbarer und
-fehlender Beschriftungen. Er speichert weder Inhalte noch Konfiguration. Für die
-Browsertests weiterhin die oben beschriebenen HTML-Testseiten verwenden.
+`hooks.test.php` prüft die Hook-Registrierung sowie die Formular-Callbacks für
+Validierung und Lesezeichen. `module.test.php` prüft Theme-Wechsel,
+Bereichszuordnung, Attribute, Suchparameter und die Beschriftungspositionen
+einschließlich unsichtbarer und fehlender Beschriftungen. Beide Tests lassen
+Inhalte und Konfiguration unverändert. Für die Browsertests weiterhin die
+oben beschriebenen HTML-Testseiten verwenden.
 
 ## Tab-Reihenfolge bei Custom Formattern
 

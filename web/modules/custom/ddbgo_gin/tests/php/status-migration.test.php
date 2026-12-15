@@ -15,6 +15,7 @@ use Drupal\Core\Render\RenderContext;
 use Drupal\Core\State\State;
 use Drupal\Core\Update\UpdateHookRegistry;
 use Drupal\ddbgo_gin\EventSubscriber\StatusImportSubscriber;
+use Drupal\ddbgo_gin\Hook\StatusHooks;
 use Drupal\ddbgo_gin\Status\RecordStatus;
 use Drupal\ddbgo_gin\Status\StatusMigration;
 use Drupal\node\Entity\Node;
@@ -45,42 +46,31 @@ $validate = static function (array $deletions = []) use ($subscriber): array {
   return $importer->getErrors();
 };
 
-$container = Drupal::getContainer();
-$original_state = $container->get('state');
-$original_migration = $container->get('ddbgo_gin.status_migration');
-try {
-  $container->set('state', $state);
-  $container->set('ddbgo_gin.status_migration', $migration);
+$hooks = new StatusHooks(Drupal::service('extension.list.module'), $migration, $state);
+$updates->setInstalledVersion('ddbgo_gin', 11001);
+$check($hooks->updateRequirements()['ddbgo_gin']['severity'] === RequirementSeverity::Error, 'Old schemas cannot skip migration');
+$check(str_contains(implode(' ', $validate()), 'v11.1.0'), 'Imports on old schemas point to the migration release');
 
-  $updates->setInstalledVersion('ddbgo_gin', 11001);
-  $check(ddbgo_gin_requirements('update')['ddbgo_gin']['severity'] === RequirementSeverity::Error, 'Old schemas cannot skip migration');
-  $check(str_contains(implode(' ', $validate()), 'v11.1.0'), 'Imports on old schemas point to the migration release');
-
-  $updates->setInstalledVersion('ddbgo_gin', 11002);
-  $check($validate() === [], 'Fresh installs need no migration markers');
-  $state->set('ddbgo_gin.status_migrating', TRUE);
-  $state->set('ddbgo_gin.status_active', TRUE);
-  $check(ddbgo_gin_requirements('update')['ddbgo_gin']['severity'] === RequirementSeverity::Error, 'Reindexing must finish before upgrading');
-  $check(str_contains(implode(' ', $validate()), 'v11.1.0'), 'Unfinished migration blocks import even after activation');
-  foreach (RecordStatus::BUNDLES as $bundle) {
-    try {
-      ddbgo_gin_node_presave(Node::create(['type' => $bundle]));
-      throw new RuntimeException('Expected write lock');
-    }
-    catch (RuntimeException $e) {
-      $check(str_contains($e->getMessage(), 'v11.1.0'), 'Interrupted migration retains write lock');
-    }
+$updates->setInstalledVersion('ddbgo_gin', 11002);
+$check($validate() === [], 'Fresh installs need no migration markers');
+$state->set('ddbgo_gin.status_migrating', TRUE);
+$state->set('ddbgo_gin.status_active', TRUE);
+$check($hooks->updateRequirements()['ddbgo_gin']['severity'] === RequirementSeverity::Error, 'Reindexing must finish before upgrading');
+$check(str_contains(implode(' ', $validate()), 'v11.1.0'), 'Unfinished migration blocks import even after activation');
+foreach (RecordStatus::BUNDLES as $bundle) {
+  try {
+    $hooks->protectNodeWrites(Node::create(['type' => $bundle]));
+    throw new RuntimeException('Expected write lock');
   }
+  catch (RuntimeException $e) {
+    $check(str_contains($e->getMessage(), 'v11.1.0'), 'Interrupted migration retains write lock');
+  }
+}
 
-  $state->delete('ddbgo_gin.status_migrating');
-  $check(ddbgo_gin_requirements('update') === [] && $validate() === [], 'Finished migration permits updates and imports');
-  $check(ddbgo_gin_requirements('runtime')['ddbgo_gin']['severity'] === RequirementSeverity::Info, 'Status report uses the severity enum');
-  $check(count($validate(['field.storage.node.field_status', 'field.field.node.kwe.field_status'])) === 2, 'Legacy field data remains protected');
-}
-finally {
-  $container->set('state', $original_state);
-  $container->set('ddbgo_gin.status_migration', $original_migration);
-}
+$state->delete('ddbgo_gin.status_migrating');
+$check($hooks->updateRequirements() === [] && $validate() === [], 'Finished migration permits updates and imports');
+$check($hooks->runtimeRequirements()['ddbgo_gin']['severity'] === RequirementSeverity::Info, 'Status report uses the severity enum');
+$check(count($validate(['field.storage.node.field_status', 'field.field.node.kwe.field_status'])) === 2, 'Legacy field data remains protected');
 
 // Render the real Twig template: labels remain visible without CSS/JS.
 foreach (RecordStatus::LABELS as $key => $label) {

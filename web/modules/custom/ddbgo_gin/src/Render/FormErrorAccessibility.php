@@ -37,7 +37,7 @@ final class FormErrorAccessibility implements TrustedCallbackInterface {
    * Adds references only when the wrapper will render an actual inline error.
    */
   public static function preRender(array $element): array {
-    if (!\ddbgo_gin_is_theme('gin') || !self::usesWrapper($element)
+    if (!\Drupal::service(GinTheme::class)->isActive('gin') || !self::usesWrapper($element)
       || empty($element['#errors']) || !empty($element['#error_no_message'])
       || empty($element['#id'])
       || !\Drupal::moduleHandler()->moduleExists('inline_form_errors')) {

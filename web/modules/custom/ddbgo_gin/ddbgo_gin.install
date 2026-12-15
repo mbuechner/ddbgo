@@ -2,42 +2,10 @@
 
 /**
  * @file
- * Install, update, and requirements hooks for the DDBgo Gin module.
+ * Procedural update history for DDBgo Gin.
  */
 
-use Drupal\Core\Extension\Requirement\RequirementSeverity;
 use Drupal\ddbgo_gin\Status\StatusMigration;
-
-/**
- * Implements hook_requirements().
- */
-function ddbgo_gin_requirements(string $phase): array {
-  if (in_array($phase, ['update', 'runtime'], TRUE) && \Drupal::service('ddbgo_gin.status_migration')->isPending()) {
-    return [
-      'ddbgo_gin' => [
-        'title' => t('DDBgo status migration'),
-        'value' => t('Incomplete'),
-        'description' => t('Complete the status migration with DDBgo v11.1.0 before upgrading. See STATUS-MIGRATION.md in that release.'),
-        'severity' => RequirementSeverity::Error,
-      ],
-    ];
-  }
-
-  if ($phase !== 'runtime') {
-    return [];
-  }
-
-  return [
-    'ddbgo_gin' => [
-      'title' => t('DDBgo {{version}}'),
-      'value' => t('Git Tag: <a href="https://github.com/mbuechner/ddbgo/releases/tag/{{version}}">{{version}}</a>; Git Commit: <a href="https://github.com/mbuechner/ddbgo/commit/{{commitid}}">{{commitid}}</a>'),
-      'description' => t('DDBgo is installed correctly (%module).', [
-        '%module' => \Drupal::service('extension.list.module')->getPath('ddbgo_gin') . '/ddbgo_gin.module',
-      ]),
-      'severity' => RequirementSeverity::Info,
-    ],
-  ];
-}
 
 /**
  * Implements hook_update_last_removed().

@@ -15,6 +15,7 @@ use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
+use Drupal\ddbgo_gin\Routing\BundleResolver;
 use Drupal\toolbar_menu\ToolbarMenuManager;
 use Drupal\toolbar_menu\ToolbarMenuPrerender;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -38,6 +39,7 @@ final class DdbgoWorkspaceNavigationBlock extends BlockBase implements Container
     $plugin_definition,
     protected readonly ToolbarMenuManager $toolbarMenuManager,
     protected readonly AccountProxyInterface $currentUser,
+    protected readonly BundleResolver $bundleResolver,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }
@@ -52,6 +54,7 @@ final class DdbgoWorkspaceNavigationBlock extends BlockBase implements Container
       $plugin_definition,
       $container->get('toolbar_menu.manager'),
       $container->get('current_user'),
+      $container->get(BundleResolver::class),
     );
   }
 
@@ -72,7 +75,7 @@ final class DdbgoWorkspaceNavigationBlock extends BlockBase implements Container
     $items = [];
     $cache_tags = [];
     $menu_cacheability = new CacheableMetadata();
-    $active_bundle = ddbgo_gin_resolve_bundle_from_route();
+    $active_bundle = $this->bundleResolver->fromRoute();
     $current_path = rtrim(\Drupal::request()->getPathInfo(), '/') ?: '/';
 
     if ($is_authenticated) {
