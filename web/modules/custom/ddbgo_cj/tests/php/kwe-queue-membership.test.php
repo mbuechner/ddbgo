@@ -208,7 +208,7 @@ final class KweMembershipConnection extends Connection {
 }
 
 final class KweMembershipNode extends Node {
-  public function __construct(private int $testId) {}
+  public function __construct(protected int $testId) {}
   public function id() { return $this->testId; }
 }
 

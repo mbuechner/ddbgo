@@ -60,7 +60,7 @@ $name = 'ddbgo_gin.bookmark_selection:17';
 $store = new class($lock, $name, $check) extends PrivateTempStore {
   public array $values = [];
   public ?Closure $beforeGetReturns = NULL;
-  public function __construct(private $testLock, private string $lockName, private Closure $check) {}
+  public function __construct(protected $testLock, protected string $lockName, protected Closure $check) {}
   public function get($key) {
     $value = $this->values[$key] ?? NULL;
     if ($this->beforeGetReturns) {
@@ -88,7 +88,7 @@ $action = new class($store, $account) extends BookmarkRemoveAction {
   }
 };
 $form_object = new class($store, $account) extends BookmarkRemoveConfirmForm {
-  public function __construct(PrivateTempStore $store, private AccountInterface $testAccount) {
+  public function __construct(PrivateTempStore $store, protected AccountInterface $testAccount) {
     $this->selectionStore = $store;
     $this->entityTypeManager = new class extends EntityTypeManager {
       public function __construct() {}

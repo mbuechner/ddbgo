@@ -190,9 +190,14 @@ function page({ ids = ['edit-group-status', 'edit-group-informationen'], hash = 
   }
   const Drupal = { behaviors: {}, t: value => value, theme: (name, settings) => Drupal.theme[name](settings) };
   const settings = { ddbgoNodeTabs: { links: destinations } };
+  const location = new URL(hash, document.baseURI);
   const context = vm.createContext({ document, Drupal, drupalSettings: settings, jQuery: $, once, MutationObserver,
     URL: class extends URL { constructor(...args) { super(...args); queries.urls++; } },
-    window: { location: { hash }, queueMicrotask: callback => queued.push(callback) },
+    window: {
+      location,
+      history: { replaceState(_state, _title, url) { location.href = new URL(url, location).href; } },
+      queueMicrotask: callback => queued.push(callback),
+    },
     requestAnimationFrame: callback => queued.push(callback),
   });
   vm.runInContext(fieldGroup, context);
@@ -266,7 +271,7 @@ function page({ ids = ['edit-group-status', 'edit-group-informationen'], hash = 
     listeners.get(name)?.forEach(callback => callback(event));
     return event;
   };
-  return { attach, emit, flush, links, listeners, queries, document, link, element,
+  return { attach, emit, flush, links, listeners, queries, document, location, link, element,
     get panes() { return active.panes; }, get root() { return active.root; },
     nest(childIndex, parentIndex) {
       const child = active.panes[childIndex];
@@ -297,6 +302,7 @@ test('real Field Group click/Enter changes links and retains its active-tab inpu
   const tab = p.panes[1].tab;
   assert.equal(p.emit('click', tab.link[0]).defaultPrevented, true);
   p.flush();
+  assert.equal(p.location.hash, '#edit-group-informationen');
   assert.equal(section(p.links[0]), '#ddbgo-tab=edit-group-informationen');
   assert.equal(section(p.links[1]), '#ddbgo-tab=edit-group-informationen');
   assert.equal(new URL(p.links[1].href).searchParams.get('destination'), '/search/kwe');

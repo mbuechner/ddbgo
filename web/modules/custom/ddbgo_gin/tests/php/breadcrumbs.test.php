@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Read-only breadcrumb regression; run with drush php:script.
+ * Read-only breadcrumb regression; run with php vendor/bin/dr php:script.
  *
  * Exercises the installed builders, module hooks and actual theme templates.
  * Nodes exist only in this process's entity memory cache; nothing is saved,
@@ -11,10 +11,12 @@
  */
 
 use Drupal\Core\Cache\Cache;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Path\PathMatcher;
 use Drupal\Core\Path\PathMatcherInterface;
 use Drupal\Core\Routing\RouteMatch;
 use Drupal\Core\Session\UserSession;
+use Drupal\ddbgo_gin\Hook\BreadcrumbHooks;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\path_alias\AliasPathMatcher;
@@ -43,9 +45,15 @@ $switcher = Drupal::service('account_switcher');
 $memory = Drupal::service('entity.memory_cache');
 $renderer = Drupal::service('renderer');
 $services = [];
-// Both builders capture a path matcher; contrib additionally captures the
-// current request at construction. Recreate these per simulated request.
-foreach ([PathMatcherInterface::class, 'custom_breadcrumbs.breadcrumb', 'system.breadcrumb.default', 'breadcrumb'] as $id) {
+// The builders and the hook class capture the path matcher at construction.
+// Each simulated request needs a fresh front page decision.
+$breadcrumb_services = [
+  BreadcrumbHooks::class,
+  'custom_breadcrumbs.breadcrumb',
+  'system.breadcrumb.default',
+  'breadcrumb',
+];
+foreach ([PathMatcherInterface::class, ...$breadcrumb_services] as $id) {
   $services[$id] = $container->get($id);
 }
 $fixtures = [];
@@ -72,7 +80,7 @@ try {
     $memory->set('values:node:' . $id, $node, Cache::PERMANENT, ['node_values']);
   }
 
-  $run = static function (string $case, string $path, ?string $route, array $parameters, array $raw, array $expected_urls, ?array $expected_texts = NULL, string $theme = 'gin_frontend', bool $path_rule = FALSE) use ($check, $container, $stack, $context, $theme_manager, $renderer, $normalize, $nonlink): array {
+  $run = static function (string $case, string $path, ?string $route, array $parameters, array $raw, array $expected_urls, ?array $expected_texts = NULL, string $theme = 'gin_frontend', bool $path_rule = FALSE) use ($check, $container, $stack, $context, $theme_manager, $renderer, $normalize, $nonlink, $breadcrumb_services): array {
     $theme_manager->setActiveTheme(Drupal::service('theme.initialization')->getActiveThemeByName($theme));
     $request = Request::create('http://localhost' . $path);
     $request->setSession(new Session(new MockArraySessionStorage()));
@@ -94,15 +102,17 @@ try {
         new PathMatcher(Drupal::configFactory(), Drupal::routeMatch()),
         Drupal::routeMatch(), Drupal::service('path_alias.manager'), Drupal::configFactory(),
       ));
-      foreach (['custom_breadcrumbs.breadcrumb', 'system.breadcrumb.default', 'breadcrumb'] as $id) {
+      foreach ($breadcrumb_services as $id) {
         $container->set($id, NULL);
       }
+      // The module handler caches the callable bound to the previous instance.
+      Drupal::moduleHandler()->resetImplementations();
       $match = RouteMatch::createFromRequest($request);
       if ($case === 'frontpage') {
         $check(Drupal::service('path.matcher')->isFrontPage(), 'frontpage: isolated request is recognized as the configured frontpage.');
       }
       $builder = $container->get('custom_breadcrumbs.breadcrumb');
-      $check($builder->applies($match), "$case: an exported custom rule applies.");
+      $check($builder->applies($match, new CacheableMetadata()), "$case: an exported custom rule applies.");
       $before = $builder->build($match);
       $breadcrumb = $container->get('breadcrumb')->build($match);
       $links = $breadcrumb->getLinks();
@@ -215,6 +225,7 @@ finally {
   foreach ($services as $id => $service) {
     $container->set($id, $service);
   }
+  Drupal::moduleHandler()->resetImplementations();
   foreach (['BaseUrl', 'PathInfo', 'Method', 'Host', 'Scheme', 'HttpPort', 'HttpsPort', 'QueryString', 'Parameters', 'CompleteBaseUrl'] as $property) {
     $getter = 'get' . $property;
     $setter = 'set' . $property;

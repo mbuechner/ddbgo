@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Run through drush php:script. Only in-memory state and schema are modified.
+ * Run through php vendor/bin/dr php:script. Only in-memory state and schema are modified.
  */
 
 use Drupal\Core\Cache\MemoryBackend;
@@ -37,7 +37,7 @@ $migration = new StatusMigration($state, $updates);
 $subscriber = new StatusImportSubscriber($migration);
 $validate = static function (array $deletions = []) use ($subscriber): array {
   $importer = new class($deletions) extends ConfigImporter {
-    public function __construct(private readonly array $deletions) {}
+    public function __construct(protected readonly array $deletions) {}
     public function getUnprocessedConfiguration($op, $collection = '') {
       return $op === 'delete' ? $this->deletions : [];
     }

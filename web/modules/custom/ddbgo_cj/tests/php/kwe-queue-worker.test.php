@@ -57,7 +57,7 @@ final class KweTestFieldList extends FieldItemList {
 final class KweTestNode extends Node {
   public int $saves = 0;
   public ?Closure $onSave = NULL;
-  private array $testFields;
+  protected array $testFields;
   public function __construct(array $fields) {
     $this->testFields = array_map(static fn ($values) => new KweTestFieldList($values), $fields);
   }
