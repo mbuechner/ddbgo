@@ -1,19 +1,7 @@
 FROM composer:2 AS cchain
 COPY . /tmp/ddbgo
 WORKDIR /tmp/ddbgo
-ARG VCS_REF=unknown
-ARG VCS_TAG=unknown
-LABEL org.opencontainers.image.revision=$VCS_REF \
-      org.opencontainers.image.version=$VCS_TAG
-ENV APP_COMMIT=$VCS_REF APP_VERSION=$VCS_TAG
 RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
-
-# Add git tag version to status page in DDBgo
-RUN set -eu; \
-    ver_esc="$(printf '%s' "$APP_VERSION" | sed 's/[\/&]/\\&/g')"; \
-    com_esc="$(printf '%s' "$APP_COMMIT"  | sed 's/[\/&]/\\&/g')"; \
-    sed -i -e "s/{{version}}/${ver_esc}/g" -e "s/{{commitid}}/${com_esc}/g" \
-      web/modules/custom/ddbgo_gin/src/Hook/StatusHooks.php
 
 FROM php:8.5-fpm-alpine
 LABEL org.opencontainers.image.authors="m.buechner@dnb.de"
@@ -90,6 +78,12 @@ WORKDIR /var/www/html
 COPY --chown=${RUN_USER}:${RUN_GROUP} --from=cchain /tmp/ddbgo/ .
 ENV PATH=${PATH}:/var/www/html/vendor/bin
 
+# Declare these before RUN so Podman includes them in the layer cache key.
+ARG VCS_REPOSITORY=""
+ARG VCS_REF=""
+ARG VCS_TAG=""
+ARG VCS_BRANCH=""
+
 RUN \
     # Use the default PHP production configuration
     mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"; \
@@ -123,6 +117,15 @@ RUN \
     apk del --no-network .build-deps; \
     pecl clear-cache || true; \
     rm -rf /tmp/* /var/tmp/* /root/.cache /tmp/pear;
+
+# Expose build metadata to PHP-FPM and Drush in the runtime image.
+ENV APP_REPOSITORY=$VCS_REPOSITORY \
+    APP_COMMIT=$VCS_REF \
+    APP_VERSION=$VCS_TAG \
+    APP_BRANCH=$VCS_BRANCH
+LABEL org.opencontainers.image.source=$VCS_REPOSITORY \
+      org.opencontainers.image.revision=$VCS_REF \
+      org.opencontainers.image.version=${VCS_TAG:-$VCS_BRANCH}
 
 # Switch to use a non-root user
 USER ${RUN_USER}:${RUN_GROUP}

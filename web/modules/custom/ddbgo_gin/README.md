@@ -1494,7 +1494,7 @@ Tests ersetzen keinen manuellen Test mit NVDA oder VoiceOver.
 | Bereich | Zuständigkeit |
 | --- | --- |
 | [`src/Hook/`](src/Hook/) | Drupal-Hooks für Templates, Seitenelemente, Formulare, Felder, Suchfilter und Lesezeichen |
-| [`StatusHooks`](src/Hook/StatusHooks.php) | Statusbericht mit den im Docker-Build eingesetzten Versionsdaten, Update-Prüfung und Schreibsperre |
+| [`StatusHooks`](src/Hook/StatusHooks.php) | Versionsanzeige im Statusbericht, Update-Prüfung und Schreibsperre |
 | `GinTheme` / `BundleResolver` | Aktives Theme und Inhaltstyp für Darstellung und Navigation |
 | `DdbgoWorkspaceNavigationBlock` | Zugriffsgeprüfte Menüstruktur, aktuelle Links und Cache-Metadaten |
 | `RouteSubscriber` / `UserKeyAuthAccessCheck` | Titel der Anlegeformulare und Zugriffsprüfung für API-Schlüssel |
@@ -1526,6 +1526,24 @@ Bei Vereinfachungen müssen folgende Verträge erhalten bleiben:
 - Die bestehende Trim-/NFC-Normalisierung läuft vor den Formularvalidatoren der vier
   Inhaltstypen. Sie gehört zum Speichern und ist unabhängig von der Suchindexierung.
 
+## Version im Statusbericht
+
+Unter `/admin/reports/status` zeigt DDBgo den Release-Tag oder den
+Branch-Namen und die ersten zwölf Zeichen der Commit-ID. GitHub Actions
+übergibt die Webadresse des aktuellen Repositorys, auch bei Forks.
+Der PHP-Code bleibt beim Build unverändert.
+
+| Docker-Build-Argument | Umgebungsvariable im Container und in der lokalen `.env` | Inhalt |
+| --- | --- | --- |
+| `VCS_REPOSITORY` | `APP_REPOSITORY` | Webadresse des Repositorys, z. B. `https://github.com/organisation/projekt` |
+| `VCS_TAG` | `APP_VERSION` | Git-Tag eines Releases |
+| `VCS_BRANCH` | `APP_BRANCH` | Branch-Name bei einem Branch-Build |
+| `VCS_REF` | `APP_COMMIT` | Vollständige Commit-ID |
+
+Die Links verwenden die GitHub-Pfade `/releases/tag/…` und `/commit/…`.
+Ohne gültige Repository-URL bleiben Tag und Commit als Text sichtbar.
+Fehlen alle Versionsdaten, erscheint ein entsprechender Hinweis.
+
 ## PHP- und Twig-Integrationstests
 
 Nach Änderungen an Hook-Klassen den Drupal-Cache neu aufbauen. Die Tests
@@ -1533,14 +1551,16 @@ laufen in der installierten DDBgo-Umgebung vom Projektverzeichnis aus.
 
 ```sh
 vendor/bin/drush cr
+vendor/bin/drush php:script web/modules/custom/ddbgo_gin/tests/php/build-info.test.php
 vendor/bin/drush php:script web/modules/custom/ddbgo_gin/tests/php/hooks.test.php
 vendor/bin/drush php:script web/modules/custom/ddbgo_gin/tests/php/module.test.php
 ```
 
+`build-info.test.php` prüft die Versionsanzeige mit temporären Umgebungsvariablen.
 `hooks.test.php` prüft die Hook-Registrierung sowie die Formular-Callbacks für
 Validierung und Lesezeichen. `module.test.php` prüft Theme-Wechsel,
 Bereichszuordnung, Attribute, Suchparameter und die Beschriftungspositionen
-einschließlich unsichtbarer und fehlender Beschriftungen. Beide Tests lassen
+einschließlich unsichtbarer und fehlender Beschriftungen. Alle drei Tests lassen
 Inhalte und Konfiguration unverändert. Für die Browsertests weiterhin die
 oben beschriebenen HTML-Testseiten verwenden.
 

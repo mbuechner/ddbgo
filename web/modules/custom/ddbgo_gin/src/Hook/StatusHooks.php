@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\ddbgo_gin\Hook;
 
+use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Core\Extension\ModuleExtensionList;
 use Drupal\Core\Extension\Requirement\RequirementSeverity;
 use Drupal\Core\Hook\Attribute\Hook;
@@ -35,14 +36,69 @@ final class StatusHooks {
 
     return [
       'ddbgo_gin' => [
-        'title' => new TranslatableMarkup('DDBgo {{version}}'),
-        'value' => new TranslatableMarkup('Git Tag: <a href="https://github.com/mbuechner/ddbgo/releases/tag/{{version}}">{{version}}</a>; Git Commit: <a href="https://github.com/mbuechner/ddbgo/commit/{{commitid}}">{{commitid}}</a>'),
+        'title' => new TranslatableMarkup('DDBgo'),
+        'value' => $this->buildInfo(),
         'description' => new TranslatableMarkup('DDBgo is installed correctly (%module).', [
           '%module' => $this->moduleList->getPath('ddbgo_gin'),
         ]),
         'severity' => RequirementSeverity::Info,
       ],
     ];
+  }
+
+  /**
+   * Reads the image metadata only when the status report is requested.
+   */
+  private function buildInfo(): TranslatableMarkup {
+    $repository = $this->repositoryUrl();
+    $tag = trim((string) getenv('APP_VERSION'));
+    $branch = trim((string) getenv('APP_BRANCH'));
+    $commit = trim((string) getenv('APP_COMMIT'));
+
+    $ref = NULL;
+    if ($tag !== '' && $tag !== 'unknown') {
+      $ref = new TranslatableMarkup('Release @tag', [
+        '@tag' => $this->buildLink($repository, 'releases/tag/' . rawurlencode($tag), $tag),
+      ]);
+    }
+    elseif ($branch !== '') {
+      $ref = new TranslatableMarkup('Branch @branch', ['@branch' => $branch]);
+    }
+
+    if (preg_match('/^[0-9a-f]{7,40}$/i', $commit)) {
+      $revision = new TranslatableMarkup('Commit @sha', [
+        '@sha' => $this->buildLink($repository, 'commit/' . $commit, substr($commit, 0, 12)),
+      ]);
+      return $ref ? new TranslatableMarkup('@ref · @revision', ['@ref' => $ref, '@revision' => $revision]) : $revision;
+    }
+
+    return $ref ?? new TranslatableMarkup('No build information available');
+  }
+
+  /**
+   * Accepts a repository web URL without credentials, query or fragment.
+   */
+  private function repositoryUrl(): ?string {
+    $url = rtrim(trim((string) getenv('APP_REPOSITORY')), '/');
+    $parts = parse_url($url);
+    if (!filter_var($url, FILTER_VALIDATE_URL) || !in_array($parts['scheme'] ?? '', ['https', 'http'], TRUE)
+      || empty($parts['path']) || isset($parts['user']) || isset($parts['query']) || isset($parts['fragment'])) {
+      return NULL;
+    }
+    return $url;
+  }
+
+  /**
+   * Keeps the ref readable when the repository URL is unavailable.
+   */
+  private function buildLink(?string $repository, string $path, string $label): string|FormattableMarkup {
+    if ($repository === NULL) {
+      return $label;
+    }
+    return new FormattableMarkup('<a href=":url">@label</a>', [
+      ':url' => $repository . '/' . $path,
+      '@label' => $label,
+    ]);
   }
 
   /**
