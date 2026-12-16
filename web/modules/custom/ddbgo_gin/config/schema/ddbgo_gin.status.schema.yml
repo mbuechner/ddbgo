@@ -2,3 +2,18 @@ field.formatter.settings.ddbgo_record_status:
   type: mapping
   label: 'DDBgo status formatter settings'
   mapping: {}
+
+field.field.*.*.*.third_party.ddbgo_gin:
+  type: mapping
+  label: 'DDBgo record status'
+  mapping:
+    status_labels:
+      type: sequence
+      label: 'Allowed statuses and their labels'
+      sequence:
+        type: label
+    comment_labels:
+      type: sequence
+      label: 'Comment labels by status'
+      sequence:
+        type: label

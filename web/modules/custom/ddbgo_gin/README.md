@@ -1851,6 +1851,22 @@ Sie speichern keine Inhalte oder Konfiguration.
 
 ## Anzeige und Migration des Statusfelds
 
+`field_record_status` verwendet dieselben gespeicherten Schlüssel für KWE,
+Bestand und Aggregator. Die zulässigen Optionen und Bezeichnungen stehen je
+Inhaltstyp unter `third_party_settings.ddbgo_gin.status_labels` in
+`config/sync/field.field.node.<Inhaltstyp>.field_record_status.yml`.
+Das Formular, die Validierung und die Anzeige verwenden dieselbe Optionsliste.
+Nur KWE haben die blaue Option `administrative_unit`.
+
+Das optionale Feld `field_ablehnungsgrund` enthält einen gemeinsamen Text.
+Conditional Fields steuert in der jeweiligen Formularanzeige die Sichtbarkeit
+mit `state: visible` und `reset: false`. Bei KWE verknüpft `values_set: 3`
+die Werte `rejected` und `administrative_unit` mit ODER. Die Schlüssel in
+`comment_labels` der Statuskonfiguration müssen zu dieser Auswahl passen.
+Drupal wechselt mit `#states` zwischen „Ablehnungsgrund“ und „Bemerkung“.
+Die Detailansicht zeigt den Text nur bei einem Status mit konfigurierter
+Beschriftung. Ein Statuswechsel erhält den Text.
+
 Der Status-Formatter nutzt `ddbgo-record-status-plain.html.twig` für benannte
 Entity-Anzeigemodi wie `default`, `full` und `teaser`: eine farbig hinterlegte
 Statusfläche in Inhaltsbreite mit Text, ohne Mouseover-Hinweis.
@@ -1862,6 +1878,7 @@ Beide Templates teilen sich `ddbgo_gin.record-status.css`.
 
 ```sh
 php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/record-status-display.test.php
+php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/status-migration.test.php
 ```
 
 Ältere Datenbanken mit ausstehendem Update 11002 oder unterbrochener

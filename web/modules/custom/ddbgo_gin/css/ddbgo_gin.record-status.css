@@ -41,6 +41,7 @@
 .ddbgo-record-status--rejected { --ddbgo-status-color: #c62828; }
 .ddbgo-record-status--in-progress { --ddbgo-status-color: #f4b400; }
 .ddbgo-record-status--ingested { --ddbgo-status-color: #2e7d32; }
+.ddbgo-record-status--administrative-unit { --ddbgo-status-color: #1565c0; }
 
 /* Both native Views and Search API render this formatter in table cells.
  * Keep its footprint to one swatch, also in related-record tables on a node. */

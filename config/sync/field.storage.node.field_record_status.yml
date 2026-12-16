@@ -20,7 +20,10 @@ settings:
     -
       value: ingested
       label: Ingestiert
-  allowed_values_function: ''
+    -
+      value: administrative_unit
+      label: 'administrative Einheit'
+  allowed_values_function: 'Drupal\ddbgo_gin\Status\RecordStatus::allowedValues'
 module: options
 locked: false
 cardinality: 1

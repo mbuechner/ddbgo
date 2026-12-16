@@ -81,6 +81,12 @@
   inset-block-end: 0;
 }
 
+/* Field Group copies the details summary into the tab title. An empty
+ * block there pushes Gin's required asterisk onto a separate line. */
+.node-form .horizontal-tab-button .form-required > :is(.claro-details__summary-summary, .summary):empty {
+  display: none;
+}
+
 /* Shared hover effects for section tabs, primary node actions and tag links.
  * Target the tasks block itself: the bookmark wrapper exists only on view pages.
  * Keep the selected tab's underline stationary and retain Gin's focus shadow.

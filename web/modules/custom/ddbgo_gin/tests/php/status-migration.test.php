@@ -72,26 +72,36 @@ $check($hooks->updateRequirements() === [] && $validate() === [], 'Finished migr
 $check($hooks->runtimeRequirements()['ddbgo_gin']['severity'] === RequirementSeverity::Info, 'Status report uses the severity enum');
 $check(count($validate(['field.storage.node.field_status', 'field.field.node.kwe.field_status'])) === 2, 'Legacy field data remains protected');
 
-// Render the real Twig template: labels remain visible without CSS/JS.
-foreach (RecordStatus::LABELS as $key => $label) {
-  $html = Drupal::service('renderer')->executeInRenderContext(new RenderContext(), static fn () => Drupal::service('twig')->render('@ddbgo_gin/ddbgo-record-status-plain.html.twig', ['status' => $key, 'label' => $label]));
-  $check(str_contains($html, $label) && str_contains($html, 'aria-hidden="true"'), 'Status text visible, color decoration hidden from screen readers');
-  $check(!str_contains($html, 'title='), 'Status has no native hover hint');
-}
-foreach (RecordStatus::BUNDLES as $bundle) {
-  $config = \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . '/../config/sync/core.entity_form_display.node.' . $bundle . '.default.yml');
-  $dependency = reset($config['content']['field_ablehnungsgrund']['third_party_settings']['conditional_fields']);
-  $options = $dependency['settings'] + ['field_cardinality' => 1];
-  $options['selector'] = ':input[name="field_record_status"]';
-  $handler = Drupal::service('plugin.manager.conditional_fields_handlers')->createInstance('states_handler_options_select');
-  $states = $handler->statesHandler(['#key_column' => 'value'], [], $options);
-  $check($states['!disabled'][$options['selector']]['value'] === 'rejected', 'Rejection reason depends on exact list value');
-  $check($config['content'][RecordStatus::FIELD]['type'] === 'options_select' && $config['hidden']['field_status'], 'Native status widget replaces color widget');
-}
 $storage_data = \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . '/../config/sync/field.storage.node.field_record_status.yml');
 $storage_data['settings'] = \Drupal\options\Plugin\Field\FieldType\ListStringItem::storageSettingsFromConfigData($storage_data['settings']);
 $storage = \Drupal\field\Entity\FieldStorageConfig::create($storage_data);
-$check($storage->getSetting('allowed_values') === RecordStatus::LABELS, 'Drupal storage receives semantic keys, not serialized option arrays');
+$callback = $storage->getSetting('allowed_values_function');
+$check(is_callable($callback), 'The configured options callback is available');
+$cacheable = TRUE;
+$keys = array_keys($callback($storage, NULL, $cacheable));
+$check($keys === ['rejected', 'in_progress', 'ingested', 'administrative_unit'], 'Preserve all stored keys and add the KWE status');
+$handler = Drupal::service('plugin.manager.conditional_fields_handlers')->createInstance('states_handler_options_select');
+foreach (RecordStatus::BUNDLES as $bundle) {
+  $config = \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . '/../config/sync/core.entity_form_display.node.' . $bundle . '.default.yml');
+  $check($config['content'][RecordStatus::FIELD]['type'] === 'options_select' && $config['hidden']['field_status'], 'Native status widget replaces color widget');
+  $field = \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . '/../config/sync/field.field.node.' . $bundle . '.field_record_status.yml');
+  $settings = $field['third_party_settings']['ddbgo_gin'];
+  $labels = $settings['status_labels'];
+  $check(array_keys($labels) === ($bundle === 'kwe' ? $keys : array_slice($keys, 0, 3)), "Bundle-specific options for $bundle");
+  $dependency = reset($config['content'][RecordStatus::COMMENT]['third_party_settings']['conditional_fields']);
+  $options = $dependency['settings'] + ['field_cardinality' => 1];
+  $options['selector'] = '[name="field_record_status"]';
+  $states = $handler->statesHandler(['#key_column' => 'value', '#multiple' => FALSE], [], $options);
+  $check($dependency['dependee'] === RecordStatus::FIELD && !$options['reset'], "Preserve the comment when changing status for $bundle");
+  $conditions = $states['visible'][$options['selector']];
+  $values = isset($conditions['value']) ? [$conditions['value']] : array_column($conditions, 'value');
+  $check($values === array_keys($settings['comment_labels']), "Conditional Fields and display labels agree for $bundle");
+  foreach ($labels as $key => $label) {
+    $html = Drupal::service('renderer')->executeInRenderContext(new RenderContext(), static fn () => Drupal::service('twig')->render('@ddbgo_gin/ddbgo-record-status-plain.html.twig', ['status' => $key, 'label' => $label]));
+    $check(str_contains($html, $label) && str_contains($html, 'aria-hidden="true"'), 'Status text visible, color decoration hidden from screen readers');
+    $check(!str_contains($html, 'title='), 'Status has no native hover hint');
+  }
+}
 foreach (['aggregator', 'bestand', 'suche_kwe'] as $id) {
   $index = \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . '/../config/sync/search_api.index.' . $id . '.yml');
   $check($index['field_settings']['field_status']['property_path'] === RecordStatus::FIELD, 'Search field ID retained with new source');

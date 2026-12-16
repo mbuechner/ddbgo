@@ -34,6 +34,7 @@ $hooks = [
   'preprocess_field_multiple_value_form',
   'preprocess_fieldset',
   'preprocess_flag',
+  'preprocess_form_element',
   'preprocess_html',
   'preprocess_page',
   'preprocess_page_title',

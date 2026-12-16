@@ -9,6 +9,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\ddbgo_gin\Render\GinTheme;
+use Drupal\ddbgo_gin\Status\RecordStatus;
 use Drupal\node\NodeInterface;
 
 /**
@@ -35,6 +36,19 @@ final class FieldHooks {
     }
     $items = $context['items'];
     $entity = $items->getEntity();
+    if ($items->getName() === RecordStatus::COMMENT && $entity instanceof NodeInterface
+      && isset($field_widget_complete_form['widget'][0]['value'])) {
+      $labels = RecordStatus::commentLabels($entity);
+      if ($labels) {
+        $input = &$field_widget_complete_form['widget'][0]['value'];
+        $input['#title'] = $labels[$entity->get(RecordStatus::FIELD)->value] ?? reset($labels);
+        if (count($labels) > 1) {
+          $input['#ddbgo_comment_labels'] = $labels;
+        }
+      }
+      return;
+    }
+
     $fields = [
       'node' => [
         'person' => ['field_email'],
@@ -49,6 +63,32 @@ final class FieldHooks {
     ];
     if (in_array($items->getName(), $fields[$entity->getEntityTypeId()][$entity->bundle()] ?? [], TRUE)) {
       $field_widget_complete_form['widget']['#ddbgo_field_group_label'] = TRUE;
+    }
+  }
+
+  /**
+   * Implements hook_preprocess_form_element().
+   *
+   * Conditional Fields controls the widget. Core states switch only its labels.
+   */
+  #[Hook('preprocess_form_element')]
+  public function preprocessFormElement(array &$variables): void {
+    $labels = $variables['element']['#ddbgo_comment_labels'] ?? [];
+    if (!$labels) {
+      return;
+    }
+
+    $original = $variables['label'];
+    $variables['label'] = [];
+    foreach ($labels as $status => $text) {
+      $label = $original;
+      $label['#title'] = $text;
+      $label['#attributes']['class'][] = 'js-form-wrapper';
+      $label['#states']['visible']['[name="' . RecordStatus::FIELD . '"]'] = ['value' => $status];
+      if ($text !== $original['#title']) {
+        $label['#attributes']['style'] = 'display: none';
+      }
+      $variables['label'][$status] = $label;
     }
   }
 
@@ -139,6 +179,17 @@ final class FieldHooks {
    */
   #[Hook('node_view_alter')]
   public function nodeViewAlter(array &$build, NodeInterface $node, EntityViewDisplayInterface $display): void {
+    if (isset($build[RecordStatus::COMMENT]) && ($labels = RecordStatus::commentLabels($node))) {
+      // Conditional Fields applies to form displays only.
+      $status = $node->get(RecordStatus::FIELD)->value;
+      if (isset($labels[$status])) {
+        $build[RecordStatus::COMMENT]['#title'] = $labels[$status];
+      }
+      else {
+        unset($build[RecordStatus::COMMENT]);
+      }
+    }
+
     $build['#cache']['contexts'][] = 'theme';
     if ($node->bundle() !== 'bestand' || ($build['#view_mode'] ?? '') !== 'full'
       || !$this->ginTheme->isActive('gin_frontend')) {

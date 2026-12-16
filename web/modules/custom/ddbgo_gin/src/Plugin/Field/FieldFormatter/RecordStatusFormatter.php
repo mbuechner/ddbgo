@@ -7,7 +7,6 @@ use Drupal\Core\Field\Attribute\FieldFormatter;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterBase;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
-use Drupal\ddbgo_gin\Status\RecordStatus;
 
 /**
  * Selects the status presentation for entity displays and Views fields.
@@ -27,11 +26,12 @@ final class RecordStatusFormatter extends FormatterBase {
       : 'ddbgo_record_status_plain';
     $elements = [];
     foreach ($items as $delta => $item) {
+      $labels = $item->getPossibleOptions();
       $status = $item->value;
       $elements[$delta] = [
         '#theme' => $theme,
-        '#status' => isset(RecordStatus::LABELS[$status]) ? $status : 'unknown',
-        '#label' => RecordStatus::LABELS[$status] ?? $status,
+        '#status' => isset($labels[$status]) ? $status : 'unknown',
+        '#label' => $labels[$status] ?? $status,
         '#attached' => ['library' => ['ddbgo_gin/record_status']],
       ];
     }

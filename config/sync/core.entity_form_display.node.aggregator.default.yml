@@ -201,7 +201,8 @@ content:
           bundle: aggregator
           dependee: field_record_status
           settings:
-            state: '!disabled'
+            state: visible
+            reset: false
             condition: value
             grouping: AND
             values_set: 1

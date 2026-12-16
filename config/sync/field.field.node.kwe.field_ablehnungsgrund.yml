@@ -10,7 +10,7 @@ field_name: field_ablehnungsgrund
 entity_type: node
 bundle: kwe
 label: Ablehnungsgrund
-description: 'Hier wird der Grund für die Ablehnung der Kultur- oder Wissenseinrichtung dokumentiert.'
+description: 'Der Text bleibt bei einem Statuswechsel gespeichert. Bei Rot und Blau wird derselbe Text angezeigt.'
 required: false
 translatable: false
 default_value: {  }

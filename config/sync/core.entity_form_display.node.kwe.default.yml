@@ -214,15 +214,16 @@ content:
           bundle: kwe
           dependee: field_record_status
           settings:
-            state: '!disabled'
+            state: visible
+            reset: false
             condition: value
             grouping: AND
-            values_set: 1
-            value: rejected
-            values: {  }
-            value_form:
-              -
-                value: rejected
+            values_set: 3
+            value: ''
+            values:
+              - rejected
+              - administrative_unit
+            value_form: {  }
             effect: show
             effect_options: {  }
             selector: ''
