@@ -259,16 +259,16 @@
   animation: ddbgo-menu-reveal 180ms cubic-bezier(.2, .8, .2, 1) both;
 }
 
-/* Workspace menus and account links share the same single-column layout. */
-.ddbgo-workspace-navigation__dropdown .ddbgo-workspace-navigation__links,
-.gin-frontend__primary-menu .ddbgo-workspace-navigation__dropdown .ddbgo-workspace-navigation__links {
+/* Render the reused toolbar menus as ordinary, single-column link lists. */
+.ddbgo-workspace-navigation__dropdown .toolbar-menu,
+.gin-frontend__primary-menu .ddbgo-workspace-navigation__dropdown .toolbar-menu {
   display: block;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.ddbgo-workspace-navigation__dropdown .ddbgo-workspace-navigation__links li {
+.ddbgo-workspace-navigation__dropdown .toolbar-menu li {
   display: block;
   margin: 0;
   padding: 0;
@@ -276,8 +276,8 @@
 }
 
 /* Long labels may wrap at every viewport size, including compact tablet menus. */
-.ddbgo-workspace-navigation__dropdown .ddbgo-workspace-navigation__links a,
-.gin-frontend__primary-menu .ddbgo-workspace-navigation__dropdown .ddbgo-workspace-navigation__links a {
+.ddbgo-workspace-navigation__dropdown .toolbar-menu a,
+.gin-frontend__primary-menu .ddbgo-workspace-navigation__dropdown .toolbar-menu a {
   display: block;
   padding: 0.7rem 0.85rem;
   border: 1px solid transparent;
@@ -296,14 +296,14 @@
     transform 120ms ease;
 }
 
-.ddbgo-workspace-navigation__dropdown .ddbgo-workspace-navigation__links a:active {
+.ddbgo-workspace-navigation__dropdown .toolbar-menu a:active {
   transform: scale(.985);
 }
 
-.ddbgo-workspace-navigation__dropdown .ddbgo-workspace-navigation__links a:hover,
-.ddbgo-workspace-navigation__dropdown .ddbgo-workspace-navigation__links a:focus,
-.ddbgo-workspace-navigation__dropdown .ddbgo-workspace-navigation__links a:focus-visible,
-.ddbgo-workspace-navigation__dropdown .ddbgo-workspace-navigation__links a.is-active {
+.ddbgo-workspace-navigation__dropdown .toolbar-menu a:hover,
+.ddbgo-workspace-navigation__dropdown .toolbar-menu a:focus,
+.ddbgo-workspace-navigation__dropdown .toolbar-menu a:focus-visible,
+.ddbgo-workspace-navigation__dropdown .toolbar-menu a.is-active {
   background: var(--gin-color-primary-light);
   border-color: var(--gin-color-primary);
   color: var(--gin-color-primary);
@@ -466,8 +466,8 @@
     box-shadow: none;
   }
 
-  .ddbgo-workspace-navigation__dropdown .ddbgo-workspace-navigation__links a,
-  .gin-frontend__primary-menu .ddbgo-workspace-navigation__dropdown .ddbgo-workspace-navigation__links a {
+  .ddbgo-workspace-navigation__dropdown .toolbar-menu a,
+  .gin-frontend__primary-menu .ddbgo-workspace-navigation__dropdown .toolbar-menu a {
     padding: var(--gin-spacing-xs) var(--gin-spacing-s);
   }
 
@@ -495,7 +495,7 @@
   .ddbgo-workspace-navigation__menu-toggle,
   .ddbgo-workspace-navigation__toggle,
   .ddbgo-workspace-navigation__link,
-  .ddbgo-workspace-navigation__dropdown .ddbgo-workspace-navigation__links a {
+  .ddbgo-workspace-navigation__dropdown .toolbar-menu a {
     transition: none;
   }
 
@@ -507,7 +507,7 @@
   .ddbgo-workspace-navigation__menu-toggle:active,
   .ddbgo-workspace-navigation__toggle:active,
   .ddbgo-workspace-navigation__link:active,
-  .ddbgo-workspace-navigation__dropdown .ddbgo-workspace-navigation__links a:active {
+  .ddbgo-workspace-navigation__dropdown .toolbar-menu a:active {
     transform: none;
   }
 }

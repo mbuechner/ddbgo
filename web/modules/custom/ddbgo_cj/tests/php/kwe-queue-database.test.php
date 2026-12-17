@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Run with php vendor/bin/dr php:script followed by this file's path.
+ * Run with drush php:script followed by this file's path.
  *
  * Uses randomly named fixture queues inside a rolled-back transaction. Does
  * not process real queue items, call the DDB API or save site content/config.

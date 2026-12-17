@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Read-only native regressions; run with php vendor/bin/dr php:script.
+ * Read-only native regressions; run with drush php:script.
  * Uses isolated mapping caches and unsaved index/term copies. Never saves an
  * entity or marks real index items as changed.
  */

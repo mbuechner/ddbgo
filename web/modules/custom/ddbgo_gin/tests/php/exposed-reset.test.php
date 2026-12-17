@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Read-only reset regression; run with php vendor/bin/dr php:script (see README).
+ * Read-only reset regression; run with drush php:script (see README).
  */
 
 use Drupal\ddbgo_gin\Cache\Context\RememberedViewsFiltersCacheContext;

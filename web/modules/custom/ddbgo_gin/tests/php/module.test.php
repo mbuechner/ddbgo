@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Read-only integration checks; run through php vendor/bin/dr php:script (see README).
+ * Read-only integration checks; run through drush php:script (see README).
  *
  * No form is submitted, no entity is saved and no configuration is imported.
  */
@@ -11,9 +11,6 @@ use Drupal\Core\Form\FormState;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Render\RenderContext;
 use Drupal\Core\Template\Attribute;
-use Drupal\ddbgo_gin\Hook\ExposedFilterHooks;
-use Drupal\ddbgo_gin\Render\GinTheme;
-use Drupal\ddbgo_gin\Routing\BundleResolver;
 
 $count = 0;
 $check = static function (bool $condition, string $message) use (&$count): void {
@@ -24,7 +21,6 @@ $check = static function (bool $condition, string $message) use (&$count): void 
 };
 
 // Do not cache theme detection: one request can render with several themes.
-$gin_theme = Drupal::service(GinTheme::class);
 $manager = Drupal::theme();
 $original_theme = $manager->getActiveTheme();
 try {
@@ -33,17 +29,8 @@ try {
     $manager->setActiveTheme($theme);
     foreach (['gin', 'gin_frontend'] as $base) {
       $expected = $theme->getName() === $base || isset($theme->getBaseThemeExtensions()[$base]);
-      $check($gin_theme->isActive($base) === $expected, "Theme inheritance: $theme_name / $base");
+      $check(ddbgo_gin_is_theme($base) === $expected, "Theme inheritance: $theme_name / $base");
     }
-
-    $search = ['query' => ['#type' => 'textfield']];
-    $search_state = (new FormState())->setUserInput([]);
-    Drupal::moduleHandler()->invoke('ddbgo_gin', 'form_views_exposed_form_alter', [&$search, $search_state, 'views_exposed_form']);
-    $check($search['query']['#attributes']['autocomplete'] === 'off', 'The Views form hook receives the form by reference');
-    foreach ($search['#after_build'] ?? [] as $callback) {
-      $search = $callback($search, $search_state);
-    }
-    $check(isset($search['ddbgo_exposed_filters']['query']) === ($theme_name === 'gin_frontend'), 'Only Gin Frontend groups the exposed search filters');
   }
 }
 finally {
@@ -51,13 +38,13 @@ finally {
 }
 
 foreach ([' KWE ' => 'kwe', 'search/bestand/europeana' => 'bestand', 'person__aggregator' => 'person', 'OTHER' => NULL, '___' => NULL] as $identifier => $expected) {
-  $check(BundleResolver::normalizeIdentifier($identifier) === $expected, "Bundle mapping: $identifier");
+  $check(ddbgo_gin_normalize_bundle_identifier($identifier) === $expected, "Bundle mapping: $identifier");
 }
 
 $attribute = new Attribute(['class' => ['existing']]);
-$check(GinTheme::attributes($attribute) === $attribute, 'Retain Attribute identity');
-$check((string) GinTheme::attributes(['id' => 'field']) === ' id="field"', 'Convert attribute array');
-$check((string) GinTheme::attributes(NULL) === '', 'Empty attributes');
+$check(ddbgo_gin_attribute_from_value($attribute) === $attribute, 'Retain Attribute identity');
+$check((string) ddbgo_gin_attribute_from_value(['id' => 'field']) === ' id="field"', 'Convert attribute array');
+$check((string) ddbgo_gin_attribute_from_value(NULL) === '', 'Empty attributes');
 
 $state = new FormState();
 $state->setUserInput(['query' => 'Archiv']);
@@ -68,28 +55,28 @@ $form = [
   'token' => ['#type' => 'hidden', '#value' => 'preserve'],
   'actions' => ['#type' => 'actions', 'submit' => ['#type' => 'submit']],
 ];
-$built = ExposedFilterHooks::buildFilterDetails($form, $state);
+$built = ddbgo_gin_build_exposed_filter_details($form, $state);
 $details = $built['ddbgo_exposed_filters'];
 $check($details['#open'] === TRUE, 'Active text filter opens details');
 $check($details['query']['#title'] === 'Suche' && $details['query']['#description'] === 'Suchhilfe', 'Preserve Views metadata');
 $check($details['query']['#parents'] === ['query'] && $details['query']['#name'] === 'query', 'Preserve submitted filter identifier');
 $check(isset($built['tags'], $built['token']) && !isset($built['query']), 'Keep tags and hidden fields outside details');
 $check(isset($details['actions']['submit']['#attributes']['data-ddbgo-tag-auto-submit-click']), 'Keep the original Views submit path');
-$check(ExposedFilterHooks::buildFilterDetails($built, $state) === $built, 'After-build remains idempotent');
+$check(ddbgo_gin_build_exposed_filter_details($built, $state) === $built, 'After-build remains idempotent');
 
 // Rebuilt Views widgets use active input as their default. It must not hide
 // that input, and PHP's falsey string "0" is still a valid full-text search.
 foreach (['Archiv', '0'] as $query) {
   $query_state = (new FormState())->setUserInput(['query' => $query]);
   $query_form = ['query' => ['#type' => 'textfield', '#default_value' => $query]];
-  $check(ExposedFilterHooks::buildFilterDetails($query_form, $query_state)['ddbgo_exposed_filters']['#open'] === TRUE, "Rebuilt search remains visible: $query");
+  $check(ddbgo_gin_build_exposed_filter_details($query_form, $query_state)['ddbgo_exposed_filters']['#open'] === TRUE, "Rebuilt search remains visible: $query");
 }
-$check(!ExposedFilterHooks::hasSelection(['#type' => 'textfield', '#default_value' => 'Archiv'], ''), 'Cleared text ignores the previous widget default');
+$check(!ddbgo_gin_exposed_filter_has_selection(['#type' => 'textfield', '#default_value' => 'Archiv'], ''), 'Cleared text ignores the previous widget default');
 $option_filter = ['#type' => 'select', '#options' => ['All' => 'Any', 0 => 'No', 1 => 'Yes'], '#default_value' => 1];
-$check(!ExposedFilterHooks::hasSelection($option_filter, 'All'), 'Unfiltered choice stays inactive after a rebuild');
-$check(ExposedFilterHooks::hasSelection($option_filter, '0'), 'Zero-valued option remains an active filter');
-$check(ExposedFilterHooks::hasSelection($option_filter, '1'), 'Selected option ignores the active widget default');
-$check(!ExposedFilterHooks::hasSelection(['#type' => 'select', '#options' => [0 => 'Default', 1 => 'Other']], '0'), 'Numeric default matches submitted string values');
+$check(!ddbgo_gin_exposed_filter_has_selection($option_filter, 'All'), 'Unfiltered choice stays inactive after a rebuild');
+$check(ddbgo_gin_exposed_filter_has_selection($option_filter, '0'), 'Zero-valued option remains an active filter');
+$check(ddbgo_gin_exposed_filter_has_selection($option_filter, '1'), 'Selected option ignores the active widget default');
+$check(!ddbgo_gin_exposed_filter_has_selection(['#type' => 'select', '#options' => [0 => 'Default', 1 => 'Other']], '0'), 'Numeric default matches submitted string values');
 
 // Composite filter wrappers are layout elements, not submitted identifiers.
 $range_form = [
@@ -106,11 +93,11 @@ $range_form = [
 ];
 foreach ([['min' => '0', 'max' => '10'], ['min' => '', 'max' => '10'], ['min' => '', 'max' => '']] as $values) {
   $range_state = (new FormState())->setUserInput(['range_op' => 'between', 'filters' => ['range' => $values]]);
-  $range_details = ExposedFilterHooks::buildFilterDetails($range_form, $range_state)['ddbgo_exposed_filters'];
+  $range_details = ddbgo_gin_build_exposed_filter_details($range_form, $range_state)['ddbgo_exposed_filters'];
   $check($range_details['#open'] === ($values['max'] !== ''), 'Composite range follows submitted value parents, including zero and empty values');
 }
 $range_state = (new FormState())->setUserInput(['range_op' => 'between']);
-$check(!ExposedFilterHooks::buildFilterDetails($range_form, $range_state)['ddbgo_exposed_filters']['#open'], 'An operator requiring values does not open an empty filter');
+$check(!ddbgo_gin_build_exposed_filter_details($range_form, $range_state)['ddbgo_exposed_filters']['#open'], 'An operator requiring values does not open an empty filter');
 
 // Exercise label placement branches that are not present in every live form.
 $renderer = Drupal::service('renderer');

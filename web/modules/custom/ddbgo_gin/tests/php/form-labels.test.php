@@ -4,7 +4,7 @@
  * @file
  * Read-only checks of real node/Paragraphs form labels in Gin and Claro.
  *
- * Run: .\drush.cmd php:script modules/custom/ddbgo_gin/tests/php/form-labels.test.php
+ * Run: .\drush.cmd php:script web/modules/custom/ddbgo_gin/tests/php/form-labels.test.php
  * Rebuild Drupal's cache first after changing hook or template definitions.
  * Fixtures are new, unsaved entities. No validation, submission, save, delete
  * or configuration import is performed. These HTML checks do not replace a

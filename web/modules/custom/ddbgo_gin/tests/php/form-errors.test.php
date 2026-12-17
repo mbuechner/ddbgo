@@ -4,7 +4,7 @@
  * @file
  * Read-only HTML checks for inline errors on real node/Paragraphs forms.
  *
- * Run: .\drush.cmd php:script modules/custom/ddbgo_gin/tests/php/form-errors.test.php
+ * Run: .\drush.cmd php:script web/modules/custom/ddbgo_gin/tests/php/form-errors.test.php
  * Rebuild Drupal's cache after changing hooks or element definitions first.
  * Errors are inserted into render arrays in memory. No form is validated or
  * submitted, no entity is saved, and no configuration is changed. Interaction

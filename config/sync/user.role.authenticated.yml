@@ -9,7 +9,6 @@ dependencies:
     - node.type.page
     - node.type.person
   module:
-    - ddbgo_gin
     - file
     - key_auth
     - node_view_permissions
@@ -37,11 +36,6 @@ permissions:
   - 'view any page content'
   - 'view any person content'
   - 'view bestand in toolbar'
-  - 'view ddbgo workspace aggregator'
-  - 'view ddbgo workspace bestand'
-  - 'view ddbgo workspace kwe'
-  - 'view ddbgo workspace person'
-  - 'view ddbgo workspace start'
   - 'view kwe in toolbar'
   - 'view own aggregator content'
   - 'view own bestand content'

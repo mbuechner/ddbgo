@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Run with php vendor/bin/dr php:script followed by this file's path.
+ * Run with drush php:script followed by this file's path.
  *
  * Real DatabaseQueue claims, delayed retries and garbage collection operate on
  * random fixture queues in a rolled-back transaction. Nodes and HTTP responses

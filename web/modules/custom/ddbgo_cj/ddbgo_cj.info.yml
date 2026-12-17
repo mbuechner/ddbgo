@@ -2,8 +2,10 @@ name: DDBgo Cron Job
 type: module
 description: Keeps cultural and knowledge institution data synchronized with the DDB API.
 dependencies:
-  - ultimate_cron:ultimate_cron
-  - content_lock:content_lock
+  - drupal:ultimate_cron
+  - drupal:content_lock
 package: ddbgo
 version: '1.1'
 core_version_requirement: ^11 || ^12
+project: 'ddbgo_cj'
+datestamp: 1583236854

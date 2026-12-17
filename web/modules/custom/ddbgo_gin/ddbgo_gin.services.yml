@@ -1,15 +1,9 @@
 services:
-  Drupal\ddbgo_gin\Render\GinTheme:
-    arguments: ['@theme.manager']
-  Drupal\ddbgo_gin\Routing\BundleResolver:
-    arguments: ['@current_route_match', '@request_stack']
   ddbgo_gin.status_migration:
     class: Drupal\ddbgo_gin\Status\StatusMigration
-    arguments: ['@state', '@update.update_hook_registry']
-  Drupal\ddbgo_gin\Status\StatusMigration: '@ddbgo_gin.status_migration'
+    arguments: ['@database', '@config.storage', '@entity.last_installed_schema.repository']
   ddbgo_gin.status_import:
     class: Drupal\ddbgo_gin\EventSubscriber\StatusImportSubscriber
-    arguments: ['@ddbgo_gin.status_migration']
     tags:
       - { name: event_subscriber }
   ddbgo_gin.route_subscriber:
@@ -30,8 +24,3 @@ services:
     arguments: ['@request_stack']
     tags:
       - { name: cache.context }
-  ddbgo_gin.body_field_import:
-    class: Drupal\ddbgo_gin\EventSubscriber\BodyFieldImportSubscriber
-    arguments: ['@update.post_update_registry']
-    tags:
-      - { name: event_subscriber }

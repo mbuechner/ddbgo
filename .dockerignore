@@ -4,7 +4,6 @@
 .idea
 .ipynb_checkpoints
 node_modules
-output
 vendor
 sites/default/files
 web/core

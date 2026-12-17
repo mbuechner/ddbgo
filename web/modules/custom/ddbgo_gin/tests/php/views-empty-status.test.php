@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Read-only empty Views results regression; run with php vendor/bin/dr php:script.
+ * Read-only empty Views results regression; run with drush php:script.
  *
  * Calls the real AJAX controller with random unmatched search input and checks
  * the appended command. Other cases use configured Views only in memory. No

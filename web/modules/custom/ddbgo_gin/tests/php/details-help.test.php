@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Read-only file-details regression; run through php vendor/bin/dr php:script.
+ * Read-only file-details regression; run through drush php:script.
  *
  * Builds unsaved node.add forms in Gin/Gin Frontend. No form is submitted,
  * validated or saved; no files are uploaded and no configuration is changed.

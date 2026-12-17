@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Read-only integration regression; run with php vendor/bin/dr php:script after enabling
+ * Read-only integration regression; run with drush php:script after enabling
  * facets_exposed_filters. Tests the checked-in View without saving config.
  */
 
@@ -11,6 +11,7 @@ use Drupal\Core\Render\RenderContext;
 use Drupal\Core\Session\UserSession;
 use Drupal\search_api\Entity\Index;
 use Drupal\views\Views;
+use Drush\Drush;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -30,7 +31,6 @@ $normalize = static function (array $values): array {
 // Each scenario needs its own request/process, as Facets caches per-request
 // state in statics. No nodes, terms, users or active configuration are saved.
 if (empty($extra)) {
-  $cli = require DRUPAL_ROOT . '/../drush/tests/cli-process.php';
   Drupal::service('account_switcher')->switchTo(new UserSession(['uid' => 999999999, 'roles' => ['authenticated']]));
   try {
     $items = Index::load('bestand')->query()->range(0, 10000)->execute()->getResultItems();
@@ -67,7 +67,7 @@ if (empty($extra)) {
   ];
   $results = [];
   foreach ($scenarios as $name => $scenario) {
-    $child = $cli('php:script', __FILE__, base64_encode(json_encode($scenario, JSON_THROW_ON_ERROR)));
+    $child = Drush::drush(Drush::aliasManager()->getSelf(), 'php:script', [__FILE__, base64_encode(json_encode($scenario))]);
     $child->mustRun();
     $check(trim($child->getErrorOutput()) === '', "$name emitted a warning: " . $child->getErrorOutput());
     $results[$name] = json_decode($child->getOutput(), TRUE, 512, JSON_THROW_ON_ERROR);

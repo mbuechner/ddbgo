@@ -2,18 +2,3 @@ administer user api keys:
   title: 'Administer user API keys'
   description: 'View, create, and delete user API keys. Grant only to administrators.'
   restrict access: true
-
-view ddbgo workspace start:
-  title: 'View the DDBgo menu in the workspace navigation'
-view ddbgo workspace kwe:
-  title: 'View the KWE menu in the workspace navigation'
-view ddbgo workspace aggregator:
-  title: 'View the Aggregator menu in the workspace navigation'
-view ddbgo workspace person:
-  title: 'View the Person menu in the workspace navigation'
-view ddbgo workspace bestand:
-  title: 'View the Bestand menu in the workspace navigation'
-view ddbgo workspace einstellungen:
-  title: 'View the Einstellungen menu in the workspace navigation'
-  description: 'Only applies to DDBgo editors (ddb_team) and administrators.'
-  restrict access: true

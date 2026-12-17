@@ -1,19 +1,21 @@
 #!/bin/sh
 set -eu
 
-dr=/var/www/html/vendor/bin/dr
+UPDATEDB_ON_STARTUP="${UPDATEDB_ON_STARTUP:-no}";
+CONFIG_IMPORT_ON_STARTUP="${CONFIG_IMPORT_ON_STARTUP:-no}";
+CACHEREBUILD_ON_STARTUP="${CACHEREBUILD_ON_STARTUP:-no}";
 
-if [ "${UPDATEDB_ON_STARTUP:-no}" = "yes" ]; then
-  echo "Applying Drupal database updates..."
-  "$dr" updatedb --no-interaction
-fi
+if [ "$UPDATEDB_ON_STARTUP" = "yes" ]; then
+  echo "Start Drupal Update DB...";
+  /var/www/html/vendor/bin/drush -y --root /var/www/html/web updatedb;
+fi;
 
-if [ "${CONFIG_IMPORT_ON_STARTUP:-no}" = "yes" ]; then
-  echo "Importing Drupal configuration..."
-  "$dr" config:import --yes --no-interaction
-fi
+if [ "$CONFIG_IMPORT_ON_STARTUP" = "yes" ]; then
+  echo "Start Drupal Config Import...";
+  /var/www/html/vendor/bin/drush -y --root /var/www/html/web config:import;
+fi;
 
-if [ "${CACHEREBUILD_ON_STARTUP:-no}" = "yes" ]; then
-  echo "Rebuilding Drupal caches..."
-  "$dr" cache:rebuild --no-interaction
-fi
+if [ "$CACHEREBUILD_ON_STARTUP" = "yes" ]; then
+  echo "Start Drupal Cache Rebuild...";
+  /var/www/html/vendor/bin/drush -y --root /var/www/html/web cache-rebuild;
+fi;

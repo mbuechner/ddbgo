@@ -35,7 +35,7 @@ sie garantiert keine konstante SQL-Laufzeit.
 Bei eigenen Backend-Overrides oder einem alten Service-Container nutzt der
 Worker den bisherigen Queue-Abgleich. Seine Konstruktorargumente bleiben gleich.
 
-Nach dem Deployment `php vendor/bin/dr cache:rebuild` ausführen und den Web-Container ebenfalls erneuern,
+Nach dem Deployment `drush cr` ausführen und den Web-Container ebenfalls erneuern,
 falls der laufende Webserver noch alte Services verwendet. Eine Neuindexierung,
 Konfigurationsänderung oder Datenbankmigration ist nicht erforderlich.
 
@@ -44,8 +44,8 @@ Regressionstests:
 ```sh
 php web/modules/custom/ddbgo_cj/tests/php/kwe-queue-worker.test.php
 php web/modules/custom/ddbgo_cj/tests/php/kwe-queue-membership.test.php
-php vendor/bin/dr php:script modules/custom/ddbgo_cj/tests/php/kwe-queue-database.test.php
-php vendor/bin/dr php:script modules/custom/ddbgo_cj/tests/php/kwe-queue-processing.test.php
+php vendor/bin/drush.php php:script web/modules/custom/ddbgo_cj/tests/php/kwe-queue-database.test.php
+php vendor/bin/drush.php php:script web/modules/custom/ddbgo_cj/tests/php/kwe-queue-processing.test.php
 ```
 
 Die ersten beiden Tests verwenden isolierte Fixtures; der Membership-Test

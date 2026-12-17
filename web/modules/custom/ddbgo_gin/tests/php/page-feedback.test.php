@@ -5,7 +5,7 @@
  * Read-only checks for feedback after full-page form submissions.
  *
  * Run after rebuilding the cache and importing the Toastify settings:
- *   php vendor/bin/dr php:script modules/custom/ddbgo_gin/tests/php/page-feedback.test.php
+ *   drush php:script web/modules/custom/ddbgo_gin/tests/php/page-feedback.test.php
  *
  * Uses actual Gin/Gin Frontend/Claro templates and Core's HTML renderer. An
  * isolated messenger backed by an in-memory session protects existing flash
@@ -13,8 +13,8 @@
  * Browser validation popups and screen-reader speech require manual testing.
  */
 
-use Drupal\Core\Asset\AttachedAssets;
 use Drupal\Core\Messenger\Messenger;
+use Drupal\Core\Asset\AttachedAssets;
 use Drupal\Core\PageCache\ResponsePolicy\KillSwitch;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Render\RenderContext;
@@ -34,6 +34,7 @@ $check = static function (bool $condition, string $message) use (&$checks): void
   $checks++;
 };
 $check(PHP_SAPI === 'cli', 'Run this regression through Drush.');
+$check(function_exists('ddbgo_gin_preprocess_html') && function_exists('ddbgo_gin_preprocess_status_messages'), 'Page-feedback hooks are loaded.');
 $check(Drupal::config('toastify.settings')->get('enable_for.admin_theme') === FALSE && Drupal::config('toastify.settings')->get('enable_for.frontend_theme') === FALSE, 'Imported configuration disables Toastify for both themes.');
 $dependencies = Drupal::service('library.dependency_resolver')->getLibrariesWithDependencies(['ddbgo_gin/page_feedback']);
 $check(in_array('core/drupal.announce', $dependencies, TRUE), 'Feedback loads Core announcement support.');
@@ -46,7 +47,6 @@ $switcher = Drupal::service('account_switcher');
 $session = new Session(new MockArraySessionStorage());
 $messenger = new Messenger($session->getFlashBag(), new KillSwitch());
 $container->set('messenger', $messenger);
-$hooks = Drupal::moduleHandler();
 $switcher->switchTo(User::load(1));
 
 $request = static function (string $method = 'GET', bool $ajax = FALSE, string $route = 'system.site_information_settings') use ($session): Request {
@@ -82,7 +82,6 @@ $fixture_messages = static function () use ($messenger): void {
 };
 
 try {
-  $check($hooks->hasImplementations('preprocess_html', 'ddbgo_gin') && $hooks->hasImplementations('preprocess_status_messages', 'ddbgo_gin'), 'Page-feedback hooks are loaded.');
   foreach (['gin', 'gin_frontend', 'claro'] as $theme_name) {
     Drupal::theme()->setActiveTheme(Drupal::service('theme.initialization')->getActiveThemeByName($theme_name));
     $is_gin = $theme_name !== 'claro';
@@ -99,7 +98,7 @@ try {
         ];
         $old_title = $variables['head_title'];
         $old_cache = $variables['#cache'];
-        $hooks->invoke('ddbgo_gin', 'preprocess_html', [&$variables]);
+        ddbgo_gin_preprocess_html($variables);
         $with_error_title = $is_gin && $method === 'POST' && !$ajax;
         $check(isset($variables['head_title']['feedback']) === $with_error_title, "$label: only failed full-page Gin POSTs get a title prefix.");
         if ($with_error_title) {
@@ -121,8 +120,7 @@ try {
         $check(!isset($build['#attached']['drupalSettings']['toastify']['messages']), "$label: messages are not diverted into toast settings.");
         $check($messenger->all() === [], "$label: only the message renderer consumes flash messages.");
         [$dom, $attachments] = $render($build);
-        // Gin uses contentinfo, while newer Claro templates use alert/status.
-        $groups = $dom->query('//*[@data-drupal-messages]//*[@aria-labelledby and (@role="contentinfo" or @role="alert" or @role="status")]');
+        $groups = $dom->query('//*[@role="contentinfo"]');
         $check($groups->length === 3, "$label: error, status and warning groups remain visible.");
         $expected_marked = $is_gin && !$ajax;
         $marked = $dom->query('//*[@data-ddbgo-page-messages]');
@@ -142,14 +140,14 @@ try {
         }
 
         $empty_variables = ['message_list' => ['error' => [], 'status' => []], 'attributes' => new Attribute(['class' => ['fixture-class']])];
-        $hooks->invoke('ddbgo_gin', 'preprocess_status_messages', [&$empty_variables]);
+        ddbgo_gin_preprocess_status_messages($empty_variables);
         $check(!$empty_variables['attributes']->hasAttribute('data-ddbgo-page-messages') && !isset($empty_variables['#attached']), "$label: empty groups get neither focus markers nor a feedback library.");
 
         // Native required/type validation produces no server error message.
         // The PHP hook must not manufacture an error state from the method.
         $messenger->addStatus('Fixture successful submission.');
         $status_variables = ['head_title' => $old_title, '#cache' => $old_cache];
-        $hooks->invoke('ddbgo_gin', 'preprocess_html', [&$status_variables]);
+        ddbgo_gin_preprocess_html($status_variables);
         $check($status_variables === ['head_title' => $old_title, '#cache' => $old_cache], "$label: status-only output never gets an error-title prefix.");
         $messenger->deleteAll();
       }

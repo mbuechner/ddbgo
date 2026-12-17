@@ -2,11 +2,10 @@
 
 /**
  * @file
- * Read-only date filter rendering regression; run through php vendor/bin/dr php:script.
+ * Read-only date filter rendering regression; run through drush php:script.
  */
 
 use Drupal\Core\Form\FormState;
-use Drupal\ddbgo_gin\Hook\ExposedFilterHooks;
 use Drupal\views\Plugin\views\filter\NumericFilter;
 use Drupal\views\Views;
 
@@ -106,7 +105,7 @@ try {
     $numeric_state->setUserInput(['amount_op' => $comparison, 'amount' => $values]);
     $numeric_form = ['#info' => ['filter-amount' => $numeric->exposedInfo()]];
     $numeric->buildExposedForm($numeric_form, $numeric_state);
-    $numeric_form = ExposedFilterHooks::buildFilterDetails($numeric_form, $numeric_state);
+    $numeric_form = ddbgo_gin_build_exposed_filter_details($numeric_form, $numeric_state);
     $check($numeric_form['ddbgo_exposed_filters']['#open'] === $open, "Numeric details follow active operator values: $comparison / " . json_encode($values));
   }
   $numeric->operator = 'between';
@@ -115,7 +114,7 @@ try {
   $numeric_state->setUserInput(['amount_op' => '=', 'amount' => ['min' => '0', 'max' => '10']]);
   $numeric_form = ['#info' => ['filter-amount' => $numeric->exposedInfo()]];
   $numeric->buildExposedForm($numeric_form, $numeric_state);
-  $numeric_form = ExposedFilterHooks::buildFilterDetails($numeric_form, $numeric_state);
+  $numeric_form = ddbgo_gin_build_exposed_filter_details($numeric_form, $numeric_state);
   $check($numeric_form['ddbgo_exposed_filters']['#open'] === TRUE, 'URL operators cannot override a non-exposed comparison');
 
   $numeric->operator = '=';
@@ -126,7 +125,7 @@ try {
   $numeric_state->setUserInput(['amount_op' => 'empty', 'amount' => ['value' => '', 'min' => '', 'max' => '']]);
   $numeric_form = ['#info' => ['filter-amount' => $numeric->exposedInfo()]];
   $numeric->buildExposedForm($numeric_form, $numeric_state);
-  $numeric_form = ExposedFilterHooks::buildFilterDetails($numeric_form, $numeric_state);
+  $numeric_form = ddbgo_gin_build_exposed_filter_details($numeric_form, $numeric_state);
   $check($numeric_form['ddbgo_exposed_filters']['#open'] === FALSE, 'Excluded zero-value operators cannot open an empty filter');
 
   // Inspect the initial HTML before JavaScript can fix its visibility. Test
@@ -165,13 +164,13 @@ try {
     'other_comparison' => ['#type' => 'select', '#name' => 'other_comparison'],
     'other_date' => ['min' => ['#type' => 'textfield'], 'max' => ['#type' => 'textfield']],
   ]];
-  ExposedFilterHooks::prepareDateFilters($other, $state);
+  ddbgo_gin_prepare_exposed_date_filters($other, $state);
   $check(in_array('ddbgo-date-filter', $other['other_date_wrapper']['#attributes']['class'], TRUE), 'Alternative identifiers supported');
   $check($other['other_date_wrapper']['other_date']['min']['#type'] === 'textfield', 'Existing widget type preserved');
   $filter->options['is_grouped'] = TRUE;
   $untouched = ['other_date_wrapper' => ['#type' => 'fieldset']];
   $expected = $untouched;
-  ExposedFilterHooks::prepareDateFilters($untouched, $state);
+  ddbgo_gin_prepare_exposed_date_filters($untouched, $state);
   $check($untouched === $expected, 'Configured grouped choices remain unchanged');
   echo "PASS: date filter markup, labels, parameters, states and reuse\n";
 }
